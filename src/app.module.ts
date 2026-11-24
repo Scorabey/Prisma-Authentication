@@ -34,6 +34,7 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
                   absoluteTtl: '14d',
                   idleTtl: '3d',
                   metadata: (request) => ({ userAgent: request.headers['user-agent'] }),
+                  trustedOrigins: [process.env.APP_URL!]
               },
               accessToken: {
                   key: process.env.JWT_SECRET!,
@@ -46,7 +47,8 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
                 encryption: { keys: [process.env.TOTP_ENCRYPTION_KEY!] },
               },
               oidc: {
-                  callbackUrl: `${process.env.APP_URL}/auth/oidc/:provider/callback`,
+                  callbackUrl: `${process.env.API_URL}/auth/oidc/:provider/callback`,
+                  redirectAfterLogin: `${process.env.APP_URL}`,
                   providers: {
                       google: google({
                           clientId: process.env.GOOGLE_CLIENT_ID!,
@@ -56,7 +58,7 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
               },
               refreshToken: false,
               emailVerification: { url: `${process.env.APP_URL}/verify-email` },
-              passwordReset: { url: `${process.env.APP_URL}/reset-password` },
+              passwordReset: { url: `${process.env.APP_URL}/auth/reset-pass` },
               magicLink: { url: `${process.env.APP_URL}/sign-in/magic` },
           })
       }),
