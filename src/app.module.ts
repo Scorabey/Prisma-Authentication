@@ -57,8 +57,8 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
                   },
               },
               refreshToken: false,
-              emailVerification: { url: `${process.env.APP_URL}/verify-email` },
-              passwordReset: { url: `${process.env.APP_URL}/auth/reset-pass` },
+              emailVerification: { url: `${process.env.APP_URL}/auth/mail` },
+              passwordReset: { url: `${process.env.APP_URL}/auth/reset` },
               magicLink: { url: `${process.env.APP_URL}/sign-in/magic` },
           })
       }),

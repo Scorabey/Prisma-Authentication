@@ -7,9 +7,9 @@ import {
     HttpCode,
     HttpStatus, Inject,
     Post,
-    Req
 } from "@nestjs/common";
 import type {User} from "../users/interfaces/users.interface.ts";
+import { minutes, Throttle } from "@nestjs/throttler";
 
 @Controller('auth/email')
 export class EmailVerificationController {
@@ -26,6 +26,10 @@ export class EmailVerificationController {
         return { email: verified.email, emailVerified: true };
     }
 
+    @Throttle({
+        default: { limit: 10, ttl: minutes(15) },
+        account: { limit: 3, ttl: minutes(15) },
+    })
     @Post('verification')
     @HttpCode(HttpStatus.ACCEPTED)
     async resend(@CurrentUser() user: User) {
