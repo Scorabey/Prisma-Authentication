@@ -14,7 +14,7 @@ export class UsersRepository {
     ) {}
 
     async findAll(): Promise<User[]> {
-        return await this.prismaService.db.orm.public.User.select(...USER_FIELDS).all().toArray();
+        return await this.prismaService.db.orm.public.Accounts.select(...USER_FIELDS).all().toArray();
     }
 
     async create(
@@ -22,7 +22,7 @@ export class UsersRepository {
         passwordHash: string | null,
         { emailVerified = false }: { emailVerified?: boolean } = {},
     ): Promise<User> {
-        return await this.prismaService.db.orm.public.User
+        return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .create({
                 id: crypto.randomUUID(),
@@ -33,21 +33,21 @@ export class UsersRepository {
     }
 
     async findById(id: string): Promise<User | null> {
-        return await this.prismaService.db.orm.public.User
+        return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ id })
             .first();
     }
 
     async findByEmail(email: string): Promise<User | null> {
-        return await this.prismaService.db.orm.public.User
+        return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ email })
             .first();
     }
 
     async findCredentials(email: string): Promise<{ user: User, passwordHash: string | null } | null> {
-        const result = await this.prismaService.db.orm.public.User
+        const result = await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS, "passwordHash")
             .where({ email: normalize(email) })
             .first();
@@ -62,20 +62,20 @@ export class UsersRepository {
     }
 
     async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
-        await this.prismaService.db.orm.public.User
+        await this.prismaService.db.orm.public.Accounts
             .where({ id })
             .update({ passwordHash })
     }
 
     async updateEmail(email: string, id: string): Promise<User | null> {
-        return await this.prismaService.db.orm.public.User
+        return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ id })
             .update({ email: normalize(email) })
     }
 
     async markEmailVerified(id: string, email: string): Promise<boolean> {
-        const updated = await this.prismaService.db.orm.public.User
+        const updated = await this.prismaService.db.orm.public.Accounts
             .where({ id, email: normalize(email) })
             .update({ emailVerified: true })
 
@@ -109,7 +109,7 @@ export class UsersRepository {
     }
 
     private async findRow(email: string): Promise<User | null> {
-        return await this.prismaService.db.orm.public.User
+        return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ email: normalize(email) })
             .first();

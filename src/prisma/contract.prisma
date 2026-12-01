@@ -1,19 +1,50 @@
 // use prisma-8
-
-model User {
+model Accounts {
   id            String   @id
   email         String   @unique
   emailVerified Boolean  @default(false)
   passwordHash  String?
   role          Role     @default(USER)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @onCreate(now()) @onUpdate(now())
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+}
+
+model Profiles {
+  id          String        @id
+  username    VarChar(36)   @unique
+  avatar      String
+  description VarChar(500)?
+}
+
+model Comments {
+  id          String        @id
+  rate        Int
+  description VarChar(500)?
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @onCreate(now()) @onUpdate(now()) @map("updated_at")
+}
+
+model ProfileComments {
+  id        String    @id
+  commentId String    @map("comment_id")
+  profileId String?   @map("profile_id")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  comment   Comments  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  profile   Profiles? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+}
+
+model ProfileAccount {
+  profileId String   @map("profile_id")
+  accountId String   @map("account_id")
+  profile   Profiles @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  account   Accounts @relation(fields: [accountId], references: [id], onDelete: Cascade)
 }
 
 model UserIdentity {
   id        String   @id
   userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      Accounts @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider  String   @unique
   subject   String   @unique
   createdAt DateTime @default(now())
@@ -24,8 +55,8 @@ model UserIdentity {
 }
 
 model Sessions {
-  id           String   @id
-  userId       String   @map("user_id")
+  id           String               @id
+  userId       String               @map("user_id")
   createdAt    TimestamptzJsDate(6) @map("created_at")
   expiresAt    TimestamptzJsDate(6) @map("expires_at")
   lastActiveAt TimestamptzJsDate(6) @map("last_active_at")
@@ -38,14 +69,14 @@ model Sessions {
 }
 
 model RefreshTokens {
-  id              String    @id
-  familyId        String    @map("family_id")
-  userId          String    @map("user_id")
+  id              String                @id
+  familyId        String                @map("family_id")
+  userId          String                @map("user_id")
   createdAt       TimestamptzJsDate(6)  @map("created_at")
   expiresAt       TimestamptzJsDate(6)  @map("expires_at")
   familyExpiresAt TimestamptzJsDate(6)  @map("family_expires_at")
   usedAt          TimestamptzJsDate(6)? @map("used_at")
-  revoked         Boolean   @default(false)
+  revoked         Boolean               @default(false)
   claims          Jsonb?
 
   @@index([familyId], map: "refresh_tokens_family_id_idx")
@@ -73,8 +104,8 @@ model MfaRecoveryCodes {
 }
 
 model MfaFailures {
-  id       Int      @id @default(autoincrement())
-  userId   String   @map("user_id")
+  id       Int                  @id @default(autoincrement())
+  userId   String               @map("user_id")
   failedAt TimestamptzJsDate(6) @map("failed_at")
 
   @@index([userId, failedAt], map: "mfa_failures_user_id_failed_at_idx")
@@ -83,24 +114,24 @@ model MfaFailures {
 }
 
 model MagicLinks {
-  id         String   @id
+  id         String               @id
   email      String
   createdAt  TimestamptzJsDate(6) @map("created_at")
   expiresAt  TimestamptzJsDate(6) @map("expires_at")
-  redirectTo String?  @map("redirect_to")
+  redirectTo String?              @map("redirect_to")
 
   @@index([expiresAt], map: "magic_links_expires_at_idx")
   @@map("magic_links")
 }
 
 model OidcLogins {
-  state         String   @id
+  state         String               @id
   provider      String
-  codeVerifier  String   @map("code_verifier")
+  codeVerifier  String               @map("code_verifier")
   nonce         String?
-  redirectTo    String?  @map("redirect_to")
-  linkUserId    String?  @map("link_user_id")
-  linkSessionId String?  @map("link_session_id")
+  redirectTo    String?              @map("redirect_to")
+  linkUserId    String?              @map("link_user_id")
+  linkSessionId String?              @map("link_session_id")
   createdAt     TimestamptzJsDate(6) @map("created_at")
   expiresAt     TimestamptzJsDate(6) @map("expires_at")
 
@@ -109,9 +140,9 @@ model OidcLogins {
 }
 
 model EmailTokens {
-  id          String   @id
+  id          String               @id
   purpose     Purpose
-  userId      String   @map("user_id")
+  userId      String               @map("user_id")
   email       String
   fingerprint String?
   createdAt   TimestamptzJsDate(6) @map("created_at")

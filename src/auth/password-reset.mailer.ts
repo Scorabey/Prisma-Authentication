@@ -25,7 +25,7 @@ export class PasswordResetMailer extends PasswordResetHandler {
         registry.registerHandler('passwordReset', this)
     }
 
-    async findUser(email: string): Promise<{ id: string, email: string, passwordHash: string } | null> {
+    async findUser(email: string): Promise<{ id: string, email: string, passwordHash: string | null } | null> {
         const found = await this.usersRepository.findCredentials(email);
         return found && { id: found.user.id, email: found.user.email, passwordHash: found.passwordHash };
     }
