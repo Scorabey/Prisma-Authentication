@@ -30,16 +30,15 @@ export class AccountsReepository {
                 .create({
                     email: normalize(email),
                     emailVerified,
-                    passwordHash
+                    passwordHash,
                 })
 
-            const profile = await tx.orm.public.Profiles
+            await tx.orm.public.Profiles
                 .create({
                     username: this.generateNickname(),
                     avatar: "/public/avatar-placeholder.png",
+                    accountId: account.id
                 })
-
-            await tx.orm.public.ProfileAccount.create({ accountId: account.id, profileId: profile.id })
 
             return account;
         });

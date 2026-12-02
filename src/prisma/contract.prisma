@@ -1,53 +1,67 @@
 // use prisma-8
 model Accounts {
-  id            Uuid     @id @onCreate(uuid())
-  email         String   @unique
-  emailVerified Boolean  @default(false)
-  passwordHash  String?
-  role          Role     @default(USER)
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  id                Uuid               @id @onCreate(uuid())
+  email             String             @unique
+  emailVerified     Boolean            @default(false)
+  passwordHash      String?
+  role              Role               @default(USER)
+  createdAt         TimestamptzJsDate  @default(now()) @map("created_at")
+  updatedAt         TimestamptzJsDate  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  profile           Profiles?
+  identities        UserIdentity[]
+  sessions          Sessions[]
+  refreshTokens     RefreshTokens[]
+  mfaAuthenticators MfaAuthenticators?
+  mfaRecoveryCodes  MfaRecoveryCodes[]
+  mfaFailures       MfaFailures[]
+  emailTokens       EmailTokens[]
+
+  @@map("accounts")
 }
 
 model Profiles {
-  id          Uuid          @id @onCreate(uuid())
-  username    VarChar(36)   @unique
-  avatar      String
-  description VarChar(500)?
+  id              Uuid              @id @onCreate(uuid())
+  accountId       Uuid              @unique @map("account_id")
+  username        VarChar(36)       @unique
+  avatar          String
+  description     VarChar(500)?
+  account         Accounts          @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  profileComments ProfileComments[]
+
+  @@map("profiles")
 }
 
 model Comments {
-  id          Uuid          @id @onCreate(uuid())
-  rate        Int
-  description VarChar(500)?
-  createdAt   DateTime      @default(now()) @map("created_at")
-  updatedAt   DateTime      @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  id              Uuid              @id @onCreate(uuid())
+  rate            Int
+  description     VarChar(500)?
+  createdAt       TimestamptzJsDate @default(now()) @map("created_at")
+  updatedAt       TimestamptzJsDate @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  profileComments ProfileComments?
+
+  @@map("comments")
 }
 
 model ProfileComments {
-  id        Uuid      @id @onCreate(uuid())
-  commentId Uuid      @map("comment_id")
-  profileId Uuid?     @map("profile_id")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @onCreate(now()) @onUpdate(now()) @map("updated_at")
-  comment   Comments  @relation(fields: [commentId], references: [id], onDelete: Cascade)
-  profile   Profiles? @relation(fields: [profileId], references: [id], onDelete: SetNull)
-}
+  id        Uuid              @id @onCreate(uuid())
+  commentId Uuid              @unique @map("comment_id")
+  profileId Uuid?             @map("profile_id")
+  createdAt TimestamptzJsDate @default(now()) @map("created_at")
+  updatedAt TimestamptzJsDate @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  comment   Comments          @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  profile   Profiles?         @relation(fields: [profileId], references: [id], onDelete: SetNull)
 
-model ProfileAccount {
-  profileId Uuid     @map("profile_id")
-  accountId Uuid     @map("account_id")
-  profile   Profiles @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  account   Accounts @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  @@map("profile_comments")
+  @@index([profileId])
 }
 
 model UserIdentity {
-  id        String   @id
-  userId    Uuid     @map("user_id")
-  user      Accounts @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider  String   @unique
-  subject   String   @unique
-  createdAt DateTime @default(now())
+  id        Uuid              @id @onCreate(uuid())
+  userId    Uuid              @map("user_id")
+  user      Accounts          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider  String
+  subject   String
+  createdAt TimestamptzJsDate @default(now()) @map("created_at")
 
   @@unique([provider, subject])
   @@index([userId])
@@ -56,12 +70,13 @@ model UserIdentity {
 
 model Sessions {
   id           String               @id
-  userId       String               @map("user_id")
+  userId       Uuid                 @map("user_id")
   createdAt    TimestamptzJsDate(6) @map("created_at")
   expiresAt    TimestamptzJsDate(6) @map("expires_at")
   lastActiveAt TimestamptzJsDate(6) @map("last_active_at")
   mfa          Mfa?
   metadata     Jsonb?
+  user         Accounts             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId], map: "sessions_user_id_idx")
   @@index([expiresAt], map: "sessions_expires_at_idx")
@@ -71,13 +86,14 @@ model Sessions {
 model RefreshTokens {
   id              String                @id
   familyId        String                @map("family_id")
-  userId          String                @map("user_id")
+  userId          Uuid                  @map("user_id")
   createdAt       TimestamptzJsDate(6)  @map("created_at")
   expiresAt       TimestamptzJsDate(6)  @map("expires_at")
   familyExpiresAt TimestamptzJsDate(6)  @map("family_expires_at")
   usedAt          TimestamptzJsDate(6)? @map("used_at")
   revoked         Boolean               @default(false)
   claims          Jsonb?
+  user            Accounts              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([familyId], map: "refresh_tokens_family_id_idx")
   @@index([userId], map: "refresh_tokens_user_id_idx")
@@ -86,18 +102,20 @@ model RefreshTokens {
 }
 
 model MfaAuthenticators {
-  userId        String  @id @map("user_id")
+  userId        Uuid     @id @map("user_id")
   secret        String
   confirmed     Boolean
-  pendingSecret String? @map("pending_secret")
-  lastUsedStep  Int?    @map("last_used_step")
+  pendingSecret String?  @map("pending_secret")
+  lastUsedStep  Int?     @map("last_used_step")
+  user          Accounts @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("mfa_authenticators")
 }
 
 model MfaRecoveryCodes {
-  userId   String @map("user_id")
-  codeHash String @map("code_hash")
+  userId   Uuid     @map("user_id")
+  codeHash String   @map("code_hash")
+  user     Accounts @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, codeHash])
   @@map("mfa_recovery_codes")
@@ -105,8 +123,9 @@ model MfaRecoveryCodes {
 
 model MfaFailures {
   id       Int                  @id @default(autoincrement())
-  userId   String               @map("user_id")
+  userId   Uuid                 @map("user_id")
   failedAt TimestamptzJsDate(6) @map("failed_at")
+  user     Accounts             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, failedAt], map: "mfa_failures_user_id_failed_at_idx")
   @@index([failedAt], map: "mfa_failures_failed_at_idx")
@@ -130,7 +149,7 @@ model OidcLogins {
   codeVerifier  String               @map("code_verifier")
   nonce         String?
   redirectTo    String?              @map("redirect_to")
-  linkUserId    String?              @map("link_user_id")
+  linkUserId    Uuid?                @map("link_user_id")
   linkSessionId String?              @map("link_session_id")
   createdAt     TimestamptzJsDate(6) @map("created_at")
   expiresAt     TimestamptzJsDate(6) @map("expires_at")
@@ -142,11 +161,12 @@ model OidcLogins {
 model EmailTokens {
   id          String               @id
   purpose     Purpose
-  userId      String               @map("user_id")
+  userId      Uuid                 @map("user_id")
   email       String
   fingerprint String?
   createdAt   TimestamptzJsDate(6) @map("created_at")
   expiresAt   TimestamptzJsDate(6) @map("expires_at")
+  user        Accounts             @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, purpose], map: "email_tokens_user_id_purpose_idx")
   @@index([expiresAt], map: "email_tokens_expires_at_idx")
@@ -154,8 +174,9 @@ model EmailTokens {
 }
 
 enum Purpose {
-  password-reset
-  email-verification
+  @@type("pg/text@1")
+  PasswordReset = "password-reset"
+  EmailVerification = "email-verification"
 }
 
 enum Mfa {

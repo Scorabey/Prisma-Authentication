@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ee02f0024ebaf8cf6b9d646ff8e795abf8279217e8b5e46ad4f690f5285a0964'>;
+  StorageHashBase<'076d420c44263a9b511bb9c21e8969b165f99c52a7e9a366f1e1ec53d56efdad'>;
 export type ExecutionHash =
-  ExecutionHashBase<'c95a1a5086690dc338f710fabef91cb917fb89fef50efe496afcc4a0803b25ab'>;
+  ExecutionHashBase<'70b76327444376ad11ed8bb652ecf551f26d9a7259d29128598d17dfd1903d27'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -275,7 +275,7 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
-    readonly Accounts: {
+    readonly accounts: {
       readonly role: { readonly output: 'USER' | 'ADMIN'; readonly input: 'USER' | 'ADMIN' };
     };
     readonly email_tokens: {
@@ -316,7 +316,23 @@ export namespace Models {
     passwordHash: FieldOutputTypes['public']['Accounts']['passwordHash'];
     role: FieldOutputTypes['public']['Accounts']['role'];
     updatedAt: FieldOutputTypes['public']['Accounts']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    emailTokens: public_EmailTokens[];
+    identities: public_UserIdentity[];
+    mfaAuthenticators: public_MfaAuthenticators | null;
+    mfaFailures: public_MfaFailures[];
+    mfaRecoveryCodes: public_MfaRecoveryCodes[];
+    profile: public_Profiles | null;
+    refreshTokens: public_RefreshTokens[];
+    sessions: public_Sessions[];
+    readonly [RelationKeys]?:
+      | 'emailTokens'
+      | 'identities'
+      | 'mfaAuthenticators'
+      | 'mfaFailures'
+      | 'mfaRecoveryCodes'
+      | 'profile'
+      | 'refreshTokens'
+      | 'sessions';
   };
   export type public_Comments = {
     createdAt: FieldOutputTypes['public']['Comments']['createdAt'];
@@ -324,7 +340,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['Comments']['id'];
     rate: FieldOutputTypes['public']['Comments']['rate'];
     updatedAt: FieldOutputTypes['public']['Comments']['updatedAt'];
-    readonly [RelationKeys]?: never;
+    profileComments: public_ProfileComments | null;
+    readonly [RelationKeys]?: 'profileComments';
   };
   export type public_EmailTokens = {
     createdAt: FieldOutputTypes['public']['EmailTokens']['createdAt'];
@@ -334,7 +351,8 @@ export namespace Models {
     id: FieldOutputTypes['public']['EmailTokens']['id'];
     purpose: FieldOutputTypes['public']['EmailTokens']['purpose'];
     userId: FieldOutputTypes['public']['EmailTokens']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_MagicLinks = {
     createdAt: FieldOutputTypes['public']['MagicLinks']['createdAt'];
@@ -350,18 +368,21 @@ export namespace Models {
     pendingSecret: FieldOutputTypes['public']['MfaAuthenticators']['pendingSecret'];
     secret: FieldOutputTypes['public']['MfaAuthenticators']['secret'];
     userId: FieldOutputTypes['public']['MfaAuthenticators']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_MfaFailures = {
     failedAt: FieldOutputTypes['public']['MfaFailures']['failedAt'];
     id: FieldOutputTypes['public']['MfaFailures']['id'];
     userId: FieldOutputTypes['public']['MfaFailures']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_MfaRecoveryCodes = {
     codeHash: FieldOutputTypes['public']['MfaRecoveryCodes']['codeHash'];
     userId: FieldOutputTypes['public']['MfaRecoveryCodes']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_OidcLogins = {
     codeVerifier: FieldOutputTypes['public']['OidcLogins']['codeVerifier'];
@@ -375,13 +396,6 @@ export namespace Models {
     state: FieldOutputTypes['public']['OidcLogins']['state'];
     readonly [RelationKeys]?: never;
   };
-  export type public_ProfileAccount = {
-    accountId: FieldOutputTypes['public']['ProfileAccount']['accountId'];
-    profileId: FieldOutputTypes['public']['ProfileAccount']['profileId'];
-    account: public_Accounts;
-    profile: public_Profiles;
-    readonly [RelationKeys]?: 'account' | 'profile';
-  };
   export type public_ProfileComments = {
     commentId: FieldOutputTypes['public']['ProfileComments']['commentId'];
     createdAt: FieldOutputTypes['public']['ProfileComments']['createdAt'];
@@ -393,11 +407,14 @@ export namespace Models {
     readonly [RelationKeys]?: 'comment' | 'profile';
   };
   export type public_Profiles = {
+    accountId: FieldOutputTypes['public']['Profiles']['accountId'];
     avatar: FieldOutputTypes['public']['Profiles']['avatar'];
     description: FieldOutputTypes['public']['Profiles']['description'];
     id: FieldOutputTypes['public']['Profiles']['id'];
     username: FieldOutputTypes['public']['Profiles']['username'];
-    readonly [RelationKeys]?: never;
+    account: public_Accounts;
+    profileComments: public_ProfileComments[];
+    readonly [RelationKeys]?: 'account' | 'profileComments';
   };
   export type public_RefreshTokens = {
     claims: FieldOutputTypes['public']['RefreshTokens']['claims'];
@@ -409,7 +426,8 @@ export namespace Models {
     revoked: FieldOutputTypes['public']['RefreshTokens']['revoked'];
     usedAt: FieldOutputTypes['public']['RefreshTokens']['usedAt'];
     userId: FieldOutputTypes['public']['RefreshTokens']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_Sessions = {
     createdAt: FieldOutputTypes['public']['Sessions']['createdAt'];
@@ -419,7 +437,8 @@ export namespace Models {
     metadata: FieldOutputTypes['public']['Sessions']['metadata'];
     mfa: FieldOutputTypes['public']['Sessions']['mfa'];
     userId: FieldOutputTypes['public']['Sessions']['userId'];
-    readonly [RelationKeys]?: never;
+    user: public_Accounts;
+    readonly [RelationKeys]?: 'user';
   };
   export type public_UserIdentity = {
     createdAt: FieldOutputTypes['public']['UserIdentity']['createdAt'];
@@ -442,7 +461,6 @@ export declare const models: {
     MfaFailures: Models.public_MfaFailures;
     MfaRecoveryCodes: Models.public_MfaRecoveryCodes;
     OidcLogins: Models.public_OidcLogins;
-    ProfileAccount: Models.public_ProfileAccount;
     ProfileComments: Models.public_ProfileComments;
     Profiles: Models.public_Profiles;
     RefreshTokens: Models.public_RefreshTokens;
@@ -469,11 +487,11 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly Accounts: {
+            readonly accounts: {
               columns: {
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -518,7 +536,7 @@ type ContractBase = Omit<
                 };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -528,11 +546,11 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
-            readonly Comments: {
+            readonly comments: {
               columns: {
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -558,7 +576,7 @@ type ContractBase = Omit<
                 };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -609,8 +627,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -624,12 +642,31 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'email_tokens_user_id_idx_6c952402';
+                  readonly prefix: 'email_tokens_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'email_tokens_user_id_purpose_idx';
                   readonly columns: readonly ['user_id', 'purpose'];
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'email_tokens';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly magic_links: {
               columns: {
@@ -704,8 +741,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -713,7 +750,20 @@ type ContractBase = Omit<
               primaryKey: { readonly columns: readonly ['user_id'] };
               uniques: readonly [];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'mfa_authenticators';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly mfa_failures: {
               columns: {
@@ -735,8 +785,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -754,8 +804,27 @@ type ContractBase = Omit<
                   readonly columns: readonly ['user_id', 'failed_at'];
                   readonly unique: false;
                 },
+                {
+                  readonly name: 'mfa_failures_user_id_idx_6c952402';
+                  readonly prefix: 'mfa_failures_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'mfa_failures';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly mfa_recovery_codes: {
               columns: {
@@ -766,16 +835,36 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['user_id', 'code_hash'] };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'mfa_recovery_codes_user_id_idx_6c952402';
+                  readonly prefix: 'mfa_recovery_codes_user_id_idx';
+                  readonly columns: readonly ['user_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'mfa_recovery_codes';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly oidc_logins: {
               columns: {
@@ -806,8 +895,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly link_user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -847,64 +936,7 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
-            readonly ProfileAccount: {
-              columns: {
-                readonly account_id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly profile_id: {
-                  readonly dataType: 'pg/uuid';
-                  readonly codecId: 'pg/uuid@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'ProfileAccount_account_id_idx_3b48271c';
-                  readonly prefix: 'ProfileAccount_account_id_idx';
-                  readonly columns: readonly ['account_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'ProfileAccount_profile_id_idx_ff36b76a';
-                  readonly prefix: 'ProfileAccount_profile_id_idx';
-                  readonly columns: readonly ['profile_id'];
-                  readonly unique: false;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProfileAccount';
-                    readonly columns: readonly ['profile_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Profiles';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProfileAccount';
-                    readonly columns: readonly ['account_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Accounts';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
-            };
-            readonly ProfileComments: {
+            readonly profile_comments: {
               columns: {
                 readonly comment_id: {
                   readonly dataType: 'pg/uuid';
@@ -914,7 +946,7 @@ type ContractBase = Omit<
                 };
                 readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -933,23 +965,17 @@ type ContractBase = Omit<
                 };
                 readonly updated_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [];
+              uniques: readonly [{ readonly columns: readonly ['comment_id'] }];
               indexes: readonly [
                 {
-                  readonly name: 'ProfileComments_comment_id_idx_fe121171';
-                  readonly prefix: 'ProfileComments_comment_id_idx';
-                  readonly columns: readonly ['comment_id'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'ProfileComments_profile_id_idx_ff36b76a';
-                  readonly prefix: 'ProfileComments_profile_id_idx';
+                  readonly name: 'profile_comments_profile_id_idx_ff36b76a';
+                  readonly prefix: 'profile_comments_profile_id_idx';
                   readonly columns: readonly ['profile_id'];
                   readonly unique: false;
                 },
@@ -958,31 +984,37 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProfileComments';
+                    readonly tableName: 'profile_comments';
                     readonly columns: readonly ['comment_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Comments';
+                    readonly tableName: 'comments';
                     readonly columns: readonly ['id'];
                   };
                 },
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'ProfileComments';
+                    readonly tableName: 'profile_comments';
                     readonly columns: readonly ['profile_id'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Profiles';
+                    readonly tableName: 'profiles';
                     readonly columns: readonly ['id'];
                   };
                 },
               ];
             };
-            readonly Profiles: {
+            readonly profiles: {
               columns: {
+                readonly account_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly avatar: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1011,9 +1043,25 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['username'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['account_id'] },
+                { readonly columns: readonly ['username'] },
+              ];
               indexes: readonly [];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['account_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly refresh_tokens: {
               columns: {
@@ -1074,8 +1122,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1099,7 +1147,20 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'refresh_tokens';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly sessions: {
               columns: {
@@ -1143,8 +1204,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly user_id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1163,20 +1224,33 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'sessions';
+                    readonly columns: readonly ['user_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'accounts';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly user_identities: {
               columns: {
-                readonly createdAt: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1200,11 +1274,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [
-                { readonly columns: readonly ['provider'] },
-                { readonly columns: readonly ['subject'] },
-                { readonly columns: readonly ['provider', 'subject'] },
-              ];
+              uniques: readonly [{ readonly columns: readonly ['provider', 'subject'] }];
               indexes: readonly [
                 {
                   readonly name: 'user_identities_user_id_idx_6c952402';
@@ -1222,7 +1292,7 @@ type ContractBase = Omit<
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Accounts';
+                    readonly tableName: 'accounts';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -1253,17 +1323,8 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Accounts: { readonly namespace: 'public' & NamespaceId; readonly model: 'Accounts' };
-    readonly Comments: { readonly namespace: 'public' & NamespaceId; readonly model: 'Comments' };
-    readonly ProfileAccount: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ProfileAccount';
-    };
-    readonly ProfileComments: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'ProfileComments';
-    };
-    readonly Profiles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profiles' };
+    readonly accounts: { readonly namespace: 'public' & NamespaceId; readonly model: 'Accounts' };
+    readonly comments: { readonly namespace: 'public' & NamespaceId; readonly model: 'Comments' };
     readonly email_tokens: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'EmailTokens';
@@ -1288,6 +1349,11 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OidcLogins';
     };
+    readonly profile_comments: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ProfileComments';
+    };
+    readonly profiles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profiles' };
     readonly refresh_tokens: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RefreshTokens';
@@ -1308,7 +1374,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
               readonly email: {
@@ -1335,13 +1401,104 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly emailTokens: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EmailTokens';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly identities: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserIdentity';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly mfaAuthenticators: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MfaAuthenticators';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly mfaFailures: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MfaFailures';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly mfaRecoveryCodes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MfaRecoveryCodes';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly profile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profiles';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['accountId'];
+                };
+              };
+              readonly refreshTokens: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'RefreshTokens';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Sessions';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+            };
             readonly storage: {
-              readonly table: 'Accounts';
+              readonly table: 'accounts';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
@@ -1360,7 +1517,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
               readonly description: {
@@ -1383,13 +1540,26 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly profileComments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfileComments';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['commentId'];
+                };
+              };
+            };
             readonly storage: {
-              readonly table: 'Comments';
+              readonly table: 'comments';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly createdAt: { readonly column: 'created_at' };
@@ -1436,10 +1606,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'email_tokens';
               readonly namespaceId: 'public';
@@ -1518,10 +1701,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'mfa_authenticators';
               readonly namespaceId: 'public';
@@ -1550,10 +1746,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'mfa_failures';
               readonly namespaceId: 'public';
@@ -1572,10 +1781,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'mfa_recovery_codes';
               readonly namespaceId: 'public';
@@ -1613,7 +1835,7 @@ type ContractBase = Omit<
               };
               readonly linkUserId: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly nonce: {
                 readonly nullable: true;
@@ -1649,52 +1871,6 @@ type ContractBase = Omit<
               };
             };
           };
-          readonly ProfileAccount: {
-            readonly fields: {
-              readonly accountId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-              readonly profileId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
-              };
-            };
-            readonly relations: {
-              readonly account: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Accounts';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['accountId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly profile: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Profiles';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['profileId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'ProfileAccount';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly accountId: { readonly column: 'account_id' };
-                readonly profileId: { readonly column: 'profile_id' };
-              };
-            };
-          };
           readonly ProfileComments: {
             readonly fields: {
               readonly commentId: {
@@ -1705,7 +1881,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
               readonly id: {
@@ -1720,7 +1896,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
             };
@@ -1751,7 +1927,7 @@ type ContractBase = Omit<
               };
             };
             readonly storage: {
-              readonly table: 'ProfileComments';
+              readonly table: 'profile_comments';
               readonly namespaceId: 'public';
               readonly fields: {
                 readonly commentId: { readonly column: 'comment_id' };
@@ -1764,6 +1940,10 @@ type ContractBase = Omit<
           };
           readonly Profiles: {
             readonly fields: {
+              readonly accountId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
               readonly avatar: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1789,11 +1969,36 @@ type ContractBase = Omit<
                 };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly account: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['accountId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly profileComments: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ProfileComments';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['profileId'];
+                };
+              };
+            };
             readonly storage: {
-              readonly table: 'Profiles';
+              readonly table: 'profiles';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly accountId: { readonly column: 'account_id' };
                 readonly avatar: { readonly column: 'avatar' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
@@ -1853,10 +2058,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'refresh_tokens';
               readonly namespaceId: 'public';
@@ -1913,10 +2131,23 @@ type ContractBase = Omit<
               };
               readonly userId: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
             };
-            readonly relations: Record<string, never>;
+            readonly relations: {
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Accounts';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
             readonly storage: {
               readonly table: 'sessions';
               readonly namespaceId: 'public';
@@ -1937,12 +2168,12 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly codecId: 'pg/timestamptz-date@1';
                 };
               };
               readonly id: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
               };
               readonly provider: {
                 readonly nullable: false;
@@ -1975,7 +2206,7 @@ type ContractBase = Omit<
               readonly table: 'user_identities';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
                 readonly provider: { readonly column: 'provider' };
                 readonly subject: { readonly column: 'subject' };
@@ -1995,8 +2226,8 @@ type ContractBase = Omit<
           readonly Purpose: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
-              { readonly name: 'password-reset'; readonly value: 'password-reset' },
-              { readonly name: 'email-verification'; readonly value: 'email-verification' },
+              { readonly name: 'PasswordReset'; readonly value: 'password-reset' },
+              { readonly name: 'EmailVerification'; readonly value: 'email-verification' },
             ];
           };
           readonly Role: {
@@ -2013,8 +2244,8 @@ type ContractBase = Omit<
             { readonly name: 'verified'; readonly value: 'verified' },
           ];
           readonly Purpose: readonly [
-            { readonly name: 'password-reset'; readonly value: 'password-reset' },
-            { readonly name: 'email-verification'; readonly value: 'email-verification' },
+            { readonly name: 'PasswordReset'; readonly value: 'password-reset' },
+            { readonly name: 'EmailVerification'; readonly value: 'email-verification' },
           ];
           readonly Role: readonly [
             { readonly name: 'USER'; readonly value: 'USER' },
@@ -2059,16 +2290,16 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Accounts';
+            readonly entry: 'accounts';
             readonly field: 'id';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Accounts';
+            readonly entry: 'accounts';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -2076,16 +2307,16 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Comments';
+            readonly entry: 'comments';
             readonly field: 'id';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Comments';
+            readonly entry: 'comments';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -2093,16 +2324,16 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'ProfileComments';
+            readonly entry: 'profile_comments';
             readonly field: 'id';
             readonly namespace: 'public';
           };
         },
         {
-          readonly onCreate: { readonly id: 'instantNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'instantNow'; readonly kind: 'generator' };
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'ProfileComments';
+            readonly entry: 'profile_comments';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };
@@ -2110,7 +2341,15 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
-            readonly entry: 'Profiles';
+            readonly entry: 'profiles';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'user_identities';
             readonly field: 'id';
             readonly namespace: 'public';
           };

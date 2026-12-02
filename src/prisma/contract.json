@@ -4,24 +4,12 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
-    "Accounts": {
+    "accounts": {
       "model": "Accounts",
       "namespace": "public"
     },
-    "Comments": {
+    "comments": {
       "model": "Comments",
-      "namespace": "public"
-    },
-    "ProfileAccount": {
-      "model": "ProfileAccount",
-      "namespace": "public"
-    },
-    "ProfileComments": {
-      "model": "ProfileComments",
-      "namespace": "public"
-    },
-    "Profiles": {
-      "model": "Profiles",
       "namespace": "public"
     },
     "email_tokens": {
@@ -46,6 +34,14 @@
     },
     "oidc_logins": {
       "model": "OidcLogins",
+      "namespace": "public"
+    },
+    "profile_comments": {
+      "model": "ProfileComments",
+      "namespace": "public"
+    },
+    "profiles": {
+      "model": "Profiles",
       "namespace": "public"
     },
     "refresh_tokens": {
@@ -82,11 +78,11 @@
             "codecId": "pg/text@1",
             "members": [
               {
-                "name": "password-reset",
+                "name": "PasswordReset",
                 "value": "password-reset"
               },
               {
-                "name": "email-verification",
+                "name": "EmailVerification",
                 "value": "email-verification"
               }
             ]
@@ -111,7 +107,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               },
@@ -159,12 +155,135 @@
               "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "emailTokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "EmailTokens",
+                  "namespace": "public"
+                }
+              },
+              "identities": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "UserIdentity",
+                  "namespace": "public"
+                }
+              },
+              "mfaAuthenticators": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "MfaAuthenticators",
+                  "namespace": "public"
+                }
+              },
+              "mfaFailures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "MfaFailures",
+                  "namespace": "public"
+                }
+              },
+              "mfaRecoveryCodes": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "MfaRecoveryCodes",
+                  "namespace": "public"
+                }
+              },
+              "profile": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "accountId"
+                  ]
+                },
+                "to": {
+                  "model": "Profiles",
+                  "namespace": "public"
+                }
+              },
+              "refreshTokens": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "RefreshTokens",
+                  "namespace": "public"
+                }
+              },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Sessions",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -190,7 +309,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Accounts"
+              "table": "accounts"
             }
           },
           "Comments": {
@@ -198,7 +317,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               },
@@ -229,12 +348,29 @@
               "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "profileComments": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "commentId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfileComments",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -254,7 +390,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Comments"
+              "table": "comments"
             }
           },
           "EmailTokens": {
@@ -316,12 +452,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -450,12 +603,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "confirmed": {
@@ -500,12 +670,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "failedAt": {
@@ -534,12 +721,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "codeHash": {
@@ -592,7 +796,7 @@
               "linkUserId": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -660,70 +864,6 @@
               "table": "oidc_logins"
             }
           },
-          "ProfileAccount": {
-            "fields": {
-              "accountId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              },
-              "profileId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/uuid@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "account": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "accountId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Accounts",
-                  "namespace": "public"
-                }
-              },
-              "profile": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "profileId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Profiles",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "accountId": {
-                  "column": "account_id"
-                },
-                "profileId": {
-                  "column": "profile_id"
-                }
-              },
-              "namespaceId": "public",
-              "table": "ProfileAccount"
-            }
-          },
           "ProfileComments": {
             "fields": {
               "commentId": {
@@ -736,7 +876,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               },
@@ -757,7 +897,7 @@
               "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               }
@@ -815,11 +955,18 @@
                 }
               },
               "namespaceId": "public",
-              "table": "ProfileComments"
+              "table": "profile_comments"
             }
           },
           "Profiles": {
             "fields": {
+              "accountId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "avatar": {
                 "nullable": false,
                 "type": {
@@ -855,9 +1002,44 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "account": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "accountId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              },
+              "profileComments": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "profileId"
+                  ]
+                },
+                "to": {
+                  "model": "ProfileComments",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
+                "accountId": {
+                  "column": "account_id"
+                },
                 "avatar": {
                   "column": "avatar"
                 },
@@ -872,7 +1054,7 @@
                 }
               },
               "namespaceId": "public",
-              "table": "Profiles"
+              "table": "profiles"
             }
           },
           "RefreshTokens": {
@@ -948,12 +1130,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "claims": {
@@ -1050,12 +1249,29 @@
               "userId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Accounts",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "createdAt": {
@@ -1089,14 +1305,14 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               },
               "id": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/uuid@1",
                   "kind": "scalar"
                 }
               },
@@ -1143,7 +1359,7 @@
             "storage": {
               "fields": {
                 "createdAt": {
-                  "column": "createdAt"
+                  "column": "created_at"
                 },
                 "id": {
                   "column": "id"
@@ -1171,17 +1387,17 @@
       "public": {
         "entries": {
           "table": {
-            "Accounts": {
+            "accounts": {
               "checks": [
                 {
                   "expression": "\"role\" IN ('USER', 'ADMIN')",
-                  "name": "Accounts_role_check_1954e8c0",
-                  "prefix": "Accounts_role_check"
+                  "name": "accounts_role_check_1954e8c0",
+                  "prefix": "accounts_role_check"
                 }
               ],
               "columns": {
                 "created_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -1229,7 +1445,7 @@
                   }
                 },
                 "updated_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false
                 }
@@ -1249,10 +1465,10 @@
                 }
               ]
             },
-            "Comments": {
+            "comments": {
               "columns": {
                 "created_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -1279,7 +1495,7 @@
                   "nullable": false
                 },
                 "updated_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "nullable": false
                 }
@@ -1292,224 +1508,6 @@
                 ]
               },
               "uniques": []
-            },
-            "ProfileAccount": {
-              "columns": {
-                "account_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "profile_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "ProfileAccount_profile_id_idx_ff36b76a"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "profile_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProfileAccount"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profiles"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ProfileAccount_account_id_idx_3b48271c"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "account_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProfileAccount"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Accounts"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "account_id"
-                  ],
-                  "name": "ProfileAccount_account_id_idx_3b48271c",
-                  "prefix": "ProfileAccount_account_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "profile_id"
-                  ],
-                  "name": "ProfileAccount_profile_id_idx_ff36b76a",
-                  "prefix": "ProfileAccount_profile_id_idx",
-                  "unique": false
-                }
-              ],
-              "uniques": []
-            },
-            "ProfileComments": {
-              "columns": {
-                "comment_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "created_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "profile_id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": true
-                },
-                "updated_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "ProfileComments_comment_id_idx_fe121171"
-                  },
-                  "onDelete": "cascade",
-                  "source": {
-                    "columns": [
-                      "comment_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProfileComments"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Comments"
-                  }
-                },
-                {
-                  "index": {
-                    "name": "ProfileComments_profile_id_idx_ff36b76a"
-                  },
-                  "onDelete": "setNull",
-                  "source": {
-                    "columns": [
-                      "profile_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "ProfileComments"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Profiles"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "comment_id"
-                  ],
-                  "name": "ProfileComments_comment_id_idx_fe121171",
-                  "prefix": "ProfileComments_comment_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "profile_id"
-                  ],
-                  "name": "ProfileComments_profile_id_idx_ff36b76a",
-                  "prefix": "ProfileComments_profile_id_idx",
-                  "unique": false
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": []
-            },
-            "Profiles": {
-              "columns": {
-                "avatar": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "description": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "pg/varchar",
-                  "nullable": true,
-                  "typeParams": {
-                    "length": 500
-                  }
-                },
-                "id": {
-                  "codecId": "pg/uuid@1",
-                  "dataType": "pg/uuid",
-                  "nullable": false
-                },
-                "username": {
-                  "codecId": "sql/varchar@1",
-                  "dataType": "pg/varchar",
-                  "nullable": false,
-                  "typeParams": {
-                    "length": 36
-                  }
-                }
-              },
-              "foreignKeys": [],
-              "indexes": [],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ]
-              },
-              "uniques": [
-                {
-                  "columns": [
-                    "username"
-                  ]
-                }
-              ]
             },
             "email_tokens": {
               "checks": [
@@ -1563,18 +1561,47 @@
                   }
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "email_tokens_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "email_tokens"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
                     "expires_at"
                   ],
                   "name": "email_tokens_expires_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "email_tokens_user_id_idx_6c952402",
+                  "prefix": "email_tokens_user_id_idx",
                   "unique": false
                 },
                 {
@@ -1667,12 +1694,33 @@
                   "nullable": false
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "mfa_authenticators"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
               "indexes": [],
               "primaryKey": {
                 "columns": [
@@ -1701,12 +1749,33 @@
                   "nullable": false
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "mfa_failures_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "mfa_failures"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -1721,6 +1790,14 @@
                     "failed_at"
                   ],
                   "name": "mfa_failures_user_id_failed_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "mfa_failures_user_id_idx_6c952402",
+                  "prefix": "mfa_failures_user_id_idx",
                   "unique": false
                 }
               ],
@@ -1739,13 +1816,43 @@
                   "nullable": false
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "mfa_recovery_codes_user_id_idx_6c952402"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "mfa_recovery_codes"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "user_id"
+                  ],
+                  "name": "mfa_recovery_codes_user_id_idx_6c952402",
+                  "prefix": "mfa_recovery_codes_user_id_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "user_id",
@@ -1783,8 +1890,8 @@
                   "nullable": true
                 },
                 "link_user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": true
                 },
                 "nonce": {
@@ -1824,6 +1931,182 @@
                 ]
               },
               "uniques": []
+            },
+            "profile_comments": {
+              "columns": {
+                "comment_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "profile_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "comment_id"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "comment_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profile_comments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "comments"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "profile_comments_profile_id_idx_ff36b76a"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "profile_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profile_comments"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "profile_id"
+                  ],
+                  "name": "profile_comments_profile_id_idx_ff36b76a",
+                  "prefix": "profile_comments_profile_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "comment_id"
+                  ]
+                }
+              ]
+            },
+            "profiles": {
+              "columns": {
+                "account_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "avatar": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 500
+                  }
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "username": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 36
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "unique": [
+                      "account_id"
+                    ]
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "account_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "account_id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "username"
+                  ]
+                }
+              ]
             },
             "refresh_tokens": {
               "columns": {
@@ -1884,12 +2167,33 @@
                   }
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "refresh_tokens_user_id_idx"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "refresh_tokens"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -1975,12 +2279,33 @@
                   }
                 },
                 "user_id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 }
               },
-              "foreignKeys": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "sessions_user_id_idx"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "sessions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "accounts"
+                  }
+                }
+              ],
               "indexes": [
                 {
                   "columns": [
@@ -2006,8 +2331,8 @@
             },
             "user_identities": {
               "columns": {
-                "createdAt": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
                   "default": {
                     "expression": "now()",
@@ -2016,8 +2341,8 @@
                   "nullable": false
                 },
                 "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
                   "nullable": false
                 },
                 "provider": {
@@ -2054,7 +2379,7 @@
                       "id"
                     ],
                     "namespaceId": "public",
-                    "tableName": "Accounts"
+                    "tableName": "accounts"
                   }
                 }
               ],
@@ -2074,16 +2399,6 @@
                 ]
               },
               "uniques": [
-                {
-                  "columns": [
-                    "provider"
-                  ]
-                },
-                {
-                  "columns": [
-                    "subject"
-                  ]
-                },
                 {
                   "columns": [
                     "provider",
@@ -2121,10 +2436,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ee02f0024ebaf8cf6b9d646ff8e795abf8279217e8b5e46ad4f690f5285a0964"
+    "storageHash": "076d420c44263a9b511bb9c21e8969b165f99c52a7e9a366f1e1ec53d56efdad"
   },
   "execution": {
-    "executionHash": "c95a1a5086690dc338f710fabef91cb917fb89fef50efe496afcc4a0803b25ab",
+    "executionHash": "70b76327444376ad11ed8bb652ecf551f26d9a7259d29128598d17dfd1903d27",
     "mutations": {
       "defaults": [
         {
@@ -2133,22 +2448,22 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Accounts",
+            "entry": "accounts",
             "field": "id",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "onUpdate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "ref": {
-            "entry": "Accounts",
+            "entry": "accounts",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -2159,22 +2474,22 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Comments",
+            "entry": "comments",
             "field": "id",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "onUpdate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "ref": {
-            "entry": "Comments",
+            "entry": "comments",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -2185,22 +2500,22 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "ProfileComments",
+            "entry": "profile_comments",
             "field": "id",
             "namespace": "public"
           }
         },
         {
           "onCreate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "onUpdate": {
-            "id": "instantNow",
+            "id": "timestampNow",
             "kind": "generator"
           },
           "ref": {
-            "entry": "ProfileComments",
+            "entry": "profile_comments",
             "field": "updated_at",
             "namespace": "public"
           }
@@ -2211,7 +2526,18 @@
             "kind": "generator"
           },
           "ref": {
-            "entry": "Profiles",
+            "entry": "profiles",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "user_identities",
             "field": "id",
             "namespace": "public"
           }
