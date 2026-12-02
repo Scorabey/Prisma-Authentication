@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import {UsersModule} from "../users/users.module.ts";
+import {AccountsModule} from "../accounts/accounts.module.ts";
 import {SessionAuth} from "./session-auth.provider.ts";
 import {CredentialsService} from "./credentials.service.ts";
 import {AuthController} from "./auth.controller.ts";
@@ -19,7 +19,7 @@ import {PrismaAuthStore} from "./prisma-auth.store.ts"
 import {PrismaModule} from '../prisma/prisma.module.ts';
 
 @Module({
-    imports: [UsersModule, PrismaModule],
+    imports: [AccountsModule, PrismaModule],
     controllers: [
         AuthController,
         EmailVerificationController,

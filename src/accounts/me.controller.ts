@@ -1,13 +1,13 @@
 import {Body, ConflictException, Controller, Get, Inject, Patch} from "@nestjs/common";
 import {Authenticate, CurrentUser, EmailVerificationService} from "@nestjs/authentication";
 import type {User} from "./interfaces/users.interface.ts";
-import {UsersRepository} from "./users.repository.ts";
+import {AccountsReepository} from "./accounts.repository.ts";
 import {type EmailDto, emailSchema} from "../auth/dto/auth.schemas.ts";
 
 @Controller("me")
 export class MeController {
     constructor(
-        @Inject(UsersRepository) private readonly usersRepository: UsersRepository,
+        @Inject(AccountsReepository) private readonly AccountsReepository: AccountsReepository,
         @Inject(EmailVerificationService) private readonly emailVerificationService: EmailVerificationService,
     ) {}
 
@@ -19,10 +19,10 @@ export class MeController {
     @Authenticate({ mfa: true })
     @Patch('email')
     async changeEmail(@CurrentUser('id') userId: string, @Body({ schema: emailSchema }) body: EmailDto) {
-        if(await this.usersRepository.findByEmail(body.email)) {
+        if(await this.AccountsReepository.findByEmail(body.email)) {
             throw new ConflictException('Email already registered')
         }
-        const user = await this.usersRepository.updateEmail(body.email, userId)
+        const user = await this.AccountsReepository.updateEmail(body.email, userId)
         if(user) {
             await this.emailVerificationService.send(user)
         }

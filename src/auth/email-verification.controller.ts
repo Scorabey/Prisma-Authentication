@@ -8,7 +8,7 @@ import {
     HttpStatus, Inject,
     Post,
 } from "@nestjs/common";
-import type {User} from "../users/interfaces/users.interface.ts";
+import type {User} from "../accounts/interfaces/users.interface.ts";
 import { minutes, Throttle } from "@nestjs/throttler";
 
 @Controller('auth/email')

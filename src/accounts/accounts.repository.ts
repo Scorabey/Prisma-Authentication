@@ -1,14 +1,16 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {PrismaService} from "../prisma/prisma.service.ts";
 import type {User} from "./interfaces/users.interface.ts";
-import {id} from "zod/locales";
+import { customAlphabet } from 'nanoid';
 
-interface UserRow extends User {
-    passwordHash: string;
-}
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+const PREFIX = 'user_'
+const SUFIX_LEN = 12
+
+const nano = customAlphabet(ALPHABET, SUFIX_LEN)
 
 @Injectable()
-export class UsersRepository {
+export class AccountsReepository {
     constructor(
         @Inject(PrismaService) private readonly prismaService: PrismaService
     ) {}
@@ -22,14 +24,35 @@ export class UsersRepository {
         passwordHash: string | null,
         { emailVerified = false }: { emailVerified?: boolean } = {},
     ): Promise<User> {
-        return await this.prismaService.db.orm.public.Accounts
-            .select(...USER_FIELDS)
-            .create({
-                id: crypto.randomUUID(),
-                email: normalize(email),
-                emailVerified,
-                passwordHash,
-            })
+        const account = await this.prismaService.db.transaction(async (tx) => {
+            const account = await tx.orm.public.Accounts
+                .select(...USER_FIELDS)
+                .create({
+                    email: normalize(email),
+                    emailVerified,
+                    passwordHash
+                })
+
+            const profile = await tx.orm.public.Profiles
+                .create({
+                    username: this.generateNickname(),
+                    avatar: "/public/avatar-placeholder.png",
+                })
+
+            await tx.orm.public.ProfileAccount.create({ accountId: account.id, profileId: profile.id })
+
+            return account;
+        });
+
+        return account;
+
+        // return await this.prismaService.db.orm.public.Accounts
+        //     .select(...USER_FIELDS)
+        //     .create({
+        //         email: normalize(email),
+        //         emailVerified,
+        //         passwordHash,
+        //     })
     }
 
     async findById(id: string): Promise<User | null> {
@@ -108,11 +131,8 @@ export class UsersRepository {
         return this.findById(userId);
     }
 
-    private async findRow(email: string): Promise<User | null> {
-        return await this.prismaService.db.orm.public.Accounts
-            .select(...USER_FIELDS)
-            .where({ email: normalize(email) })
-            .first();
+    private generateNickname() {
+        return `${PREFIX}${nano()}`
     }
 }
 

@@ -1,7 +1,7 @@
 import {Module, ValidationPipe} from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { PrismaService } from "./prisma/prisma.service.ts";
-import { UsersModule } from './users/users.module.js';
+import { AccountsModule } from './accounts/accounts.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import {AuthenticationModule, google} from "@nestjs/authentication";
 import {FileTemplateEngine, LogMailTransport, MailModule, SmtpTransport} from "@nestjs/mail";
@@ -72,7 +72,7 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
               getTracker: (req) => `${accountMail(req)}|${normalizeIp(req.ip)}`,
           },
       ]),
-      UsersModule,
+      AccountsModule,
       AuthModule
   ],
   controllers: [

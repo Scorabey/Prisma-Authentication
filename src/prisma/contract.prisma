@@ -1,6 +1,6 @@
 // use prisma-8
 model Accounts {
-  id            String   @id
+  id            Uuid     @id @onCreate(uuid())
   email         String   @unique
   emailVerified Boolean  @default(false)
   passwordHash  String?
@@ -10,14 +10,14 @@ model Accounts {
 }
 
 model Profiles {
-  id          String        @id
+  id          Uuid          @id @onCreate(uuid())
   username    VarChar(36)   @unique
   avatar      String
   description VarChar(500)?
 }
 
 model Comments {
-  id          String        @id
+  id          Uuid          @id @onCreate(uuid())
   rate        Int
   description VarChar(500)?
   createdAt   DateTime      @default(now()) @map("created_at")
@@ -25,9 +25,9 @@ model Comments {
 }
 
 model ProfileComments {
-  id        String    @id
-  commentId String    @map("comment_id")
-  profileId String?   @map("profile_id")
+  id        Uuid      @id @onCreate(uuid())
+  commentId Uuid      @map("comment_id")
+  profileId Uuid?     @map("profile_id")
   createdAt DateTime  @default(now()) @map("created_at")
   updatedAt DateTime  @onCreate(now()) @onUpdate(now()) @map("updated_at")
   comment   Comments  @relation(fields: [commentId], references: [id], onDelete: Cascade)
@@ -35,15 +35,15 @@ model ProfileComments {
 }
 
 model ProfileAccount {
-  profileId String   @map("profile_id")
-  accountId String   @map("account_id")
+  profileId Uuid     @map("profile_id")
+  accountId Uuid     @map("account_id")
   profile   Profiles @relation(fields: [profileId], references: [id], onDelete: Cascade)
   account   Accounts @relation(fields: [accountId], references: [id], onDelete: Cascade)
 }
 
 model UserIdentity {
   id        String   @id
-  userId    String   @map("user_id")
+  userId    Uuid     @map("user_id")
   user      Accounts @relation(fields: [userId], references: [id], onDelete: Cascade)
   provider  String   @unique
   subject   String   @unique

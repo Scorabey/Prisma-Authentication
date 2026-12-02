@@ -5,14 +5,14 @@ import {
     type OidcProfile,
     type OidcResolveContext
 } from "@nestjs/authentication";
-import {UsersRepository} from "../users/users.repository.ts";
+import {AccountsReepository} from "../accounts/accounts.repository.ts";
 import type {OAuthToken} from "alchemy/GCP/CloudScheduler";
-import type {User} from "../users/interfaces/users.interface.ts";
+import type {User} from "../accounts/interfaces/users.interface.ts";
 
 @Injectable()
 export class AccountLinker extends OidcAccountResolver {
     constructor(
-        @Inject(UsersRepository) private usersRepository: UsersRepository,
+        @Inject(AccountsReepository) private AccountsReepository: AccountsReepository,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry,
     ) {
         super();
@@ -20,12 +20,12 @@ export class AccountLinker extends OidcAccountResolver {
     }
 
     async resolveUser(profile: OidcProfile, _tokens: OAuthToken, { linkTo }: OidcResolveContext): Promise<User | null> {
-        const linked = await this.usersRepository.findByIdentity(profile.provider, profile.subject)
+        const linked = await this.AccountsReepository.findByIdentity(profile.provider, profile.subject)
         if (linkTo) {
             if(linked && linked.id !== linkTo.id) {
                 throw new ConflictException('This Google account belongs to another customer')
             }
-            return this.usersRepository.linkIdentity(linkTo.id, profile.provider, profile.subject)
+            return this.AccountsReepository.linkIdentity(linkTo.id, profile.provider, profile.subject)
         }
         if(linked) {
             return linked
@@ -33,14 +33,14 @@ export class AccountLinker extends OidcAccountResolver {
         if(!profile.email || !profile.emailVerified) {
             return null;
         }
-        const existing = await this.usersRepository.findByEmail(profile.email)
+        const existing = await this.AccountsReepository.findByEmail(profile.email)
         if(!existing) {
-            const user = await this.usersRepository.create(profile.email, null, { emailVerified: profile.emailVerified })
-            return this.usersRepository.linkIdentity(user.id, profile.provider, profile.subject)
+            const user = await this.AccountsReepository.create(profile.email, null, { emailVerified: profile.emailVerified })
+            return this.AccountsReepository.linkIdentity(user.id, profile.provider, profile.subject)
         }
         if(!existing.emailVerified) {
             throw new ForbiddenException('Sign in with your password, then connect Google from your account')
         }
-        return this.usersRepository.linkIdentity(existing.id, profile.provider, profile.subject)
+        return this.AccountsReepository.linkIdentity(existing.id, profile.provider, profile.subject)
     }
 }

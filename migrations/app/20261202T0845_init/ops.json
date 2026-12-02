@@ -1,47 +1,263 @@
 [
   {
-    "id": "dropDefault.User.id",
-    "label": "Drop default on \"User\".\"id\"",
-    "operationClass": "widening",
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Accounts",
+    "label": "Create table \"Accounts\"",
+    "summary": "Creates table \"Accounts\"",
+    "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
-        "objectType": "column",
-        "name": "id",
-        "table": "User"
+        "objectType": "table",
+        "name": "Accounts"
       }
     },
     "precheck": [
       {
-        "description": "ensure column \"id\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "description": "ensure table \"Accounts\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
         "params": [
-          "public",
-          "User",
-          "id"
+          "\"public\".\"Accounts\""
         ],
         "expectation": {
-          "expects": "present",
-          "object": "column \"id\" on \"User\""
+          "expects": "absent",
+          "object": "table \"Accounts\""
         }
       }
     ],
     "execute": [
       {
-        "description": "drop default on \"id\"",
-        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"id\" DROP DEFAULT"
+        "description": "create table \"Accounts\"",
+        "sql": "CREATE TABLE \"public\".\"Accounts\" (\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"emailVerified\" bool DEFAULT false NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"passwordHash\" text,\n  \"role\" text DEFAULT 'USER' NOT NULL,\n  \"updated_at\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Accounts_role_check_1954e8c0\" CHECK (\"role\" IN ('USER', 'ADMIN'))\n)",
+        "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify column \"id\" has no default",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NULL)) AS \"result\"",
+        "description": "verify table \"Accounts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
         "params": [
-          "public",
-          "User",
-          "id"
-        ]
+          "\"public\".\"Accounts\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Accounts\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Comments",
+    "label": "Create table \"Comments\"",
+    "summary": "Creates table \"Comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Comments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Comments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Comments\"",
+        "sql": "CREATE TABLE \"public\".\"Comments\" (\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" character varying(500),\n  \"id\" uuid NOT NULL,\n  \"rate\" int4 NOT NULL,\n  \"updated_at\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Comments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Comments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Comments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProfileAccount",
+    "label": "Create table \"ProfileAccount\"",
+    "summary": "Creates table \"ProfileAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProfileAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProfileAccount\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProfileAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProfileAccount\"",
+        "sql": "CREATE TABLE \"public\".\"ProfileAccount\" (\n  \"account_id\" uuid NOT NULL,\n  \"profile_id\" uuid NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProfileAccount\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProfileAccount\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ProfileComments",
+    "label": "Create table \"ProfileComments\"",
+    "summary": "Creates table \"ProfileComments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ProfileComments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProfileComments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProfileComments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProfileComments\"",
+        "sql": "CREATE TABLE \"public\".\"ProfileComments\" (\n  \"comment_id\" uuid NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"profile_id\" uuid,\n  \"updated_at\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProfileComments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProfileComments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Profiles",
+    "label": "Create table \"Profiles\"",
+    "summary": "Creates table \"Profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Profiles\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Profiles\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Profiles\"",
+        "sql": "CREATE TABLE \"public\".\"Profiles\" (\n  \"avatar\" text NOT NULL,\n  \"description\" character varying(500),\n  \"id\" uuid NOT NULL,\n  \"username\" character varying(36) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Profiles\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Profiles\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Profiles\""
+        }
       }
     ]
   },
@@ -466,7 +682,7 @@
     "execute": [
       {
         "description": "create table \"user_identities\"",
-        "sql": "CREATE TABLE \"public\".\"user_identities\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"provider\" text NOT NULL,\n  \"subject\" text NOT NULL,\n  \"user_id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "sql": "CREATE TABLE \"public\".\"user_identities\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"provider\" text NOT NULL,\n  \"subject\" text NOT NULL,\n  \"user_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
         "params": []
       }
     ],
@@ -487,134 +703,97 @@
     ]
   },
   {
-    "id": "setDefault.User.emailVerified",
-    "label": "Set default on \"User\".\"emailVerified\"",
+    "id": "unique.Accounts.Accounts_email_key",
+    "label": "Add unique constraint on \"Accounts\" (email)",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
-        "objectType": "column",
-        "name": "emailVerified",
-        "table": "User"
+        "objectType": "unique",
+        "name": "Accounts_email_key",
+        "table": "Accounts"
       }
     },
     "precheck": [
       {
-        "description": "ensure column \"emailVerified\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "description": "ensure constraint \"Accounts_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
+          "Accounts_email_key",
           "public",
-          "User",
-          "emailVerified"
+          "\"public\".\"Accounts\""
         ],
         "expectation": {
-          "expects": "present",
-          "object": "column \"emailVerified\" on \"User\""
+          "expects": "absent",
+          "object": "constraint \"Accounts_email_key\" on \"Accounts\""
         }
       }
     ],
     "execute": [
       {
-        "description": "set default on \"emailVerified\"",
-        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"emailVerified\" SET DEFAULT false"
-      }
-    ],
-    "postcheck": []
-  },
-  {
-    "id": "alterType.User.id",
-    "label": "Alter type of \"User\".\"id\" to text",
-    "operationClass": "widening",
-    "target": {
-      "id": "postgres",
-      "details": {
-        "schema": "public",
-        "objectType": "column",
-        "name": "id",
-        "table": "User"
-      }
-    },
-    "precheck": [
-      {
-        "description": "ensure column \"id\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
-        "params": [
-          "public",
-          "User",
-          "id"
-        ],
-        "expectation": {
-          "expects": "present",
-          "object": "column \"id\" on \"User\""
-        }
-      }
-    ],
-    "execute": [
-      {
-        "description": "alter type of \"id\" to text",
-        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"id\" TYPE text USING \"id\"::text"
+        "description": "add unique constraint \"Accounts_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Accounts\" ADD CONSTRAINT \"Accounts_email_key\" UNIQUE (\"email\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify column \"id\" has type \"text\"",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "description": "verify unique constraint \"Accounts_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
         "params": [
+          "Accounts_email_key",
           "public",
-          "User",
-          "id",
-          "text"
+          "\"public\".\"Accounts\"",
+          "u",
+          "[\"email\"]"
         ]
       }
-    ],
-    "meta": {
-      "warning": "TABLE_REWRITE"
-    }
+    ]
   },
   {
-    "id": "alterNullability.dropNotNull.User.passwordHash",
-    "label": "Drop NOT NULL on \"User\".\"passwordHash\"",
-    "operationClass": "widening",
+    "id": "unique.Profiles.Profiles_username_key",
+    "label": "Add unique constraint on \"Profiles\" (username)",
+    "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "public",
-        "objectType": "column",
-        "name": "passwordHash",
-        "table": "User"
+        "objectType": "unique",
+        "name": "Profiles_username_key",
+        "table": "Profiles"
       }
     },
     "precheck": [
       {
-        "description": "ensure column \"passwordHash\" exists",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "description": "ensure constraint \"Profiles_username_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
         "params": [
+          "Profiles_username_key",
           "public",
-          "User",
-          "passwordHash"
+          "\"public\".\"Profiles\""
         ],
         "expectation": {
-          "expects": "present",
-          "object": "column \"passwordHash\" on \"User\""
+          "expects": "absent",
+          "object": "constraint \"Profiles_username_key\" on \"Profiles\""
         }
       }
     ],
     "execute": [
       {
-        "description": "drop NOT NULL on \"passwordHash\"",
-        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"passwordHash\" DROP NOT NULL"
+        "description": "add unique constraint \"Profiles_username_key\"",
+        "sql": "ALTER TABLE \"public\".\"Profiles\" ADD CONSTRAINT \"Profiles_username_key\" UNIQUE (\"username\")"
       }
     ],
     "postcheck": [
       {
-        "description": "verify column \"passwordHash\" is nullable",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "description": "verify unique constraint \"Profiles_username_key\" exists on (username)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
         "params": [
+          "Profiles_username_key",
           "public",
-          "User",
-          "passwordHash",
-          "YES"
+          "\"public\".\"Profiles\"",
+          "u",
+          "[\"username\"]"
         ]
       }
     ]
@@ -759,6 +938,198 @@
           "\"public\".\"user_identities\"",
           "u",
           "[\"provider\",\"subject\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileAccount.ProfileAccount_account_id_idx_3b48271c",
+    "label": "Create index \"ProfileAccount_account_id_idx_3b48271c\" on \"ProfileAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileAccount_account_id_idx_3b48271c",
+        "table": "ProfileAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileAccount_account_id_idx_3b48271c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount_account_id_idx_3b48271c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileAccount_account_id_idx_3b48271c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileAccount_account_id_idx_3b48271c\"",
+        "sql": "CREATE INDEX \"ProfileAccount_account_id_idx_3b48271c\" ON \"public\".\"ProfileAccount\" (\"account_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileAccount_account_id_idx_3b48271c\" exists on \"ProfileAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount_account_id_idx_3b48271c\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileAccount\"",
+          "btree",
+          "[\"account_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileAccount.ProfileAccount_profile_id_idx_ff36b76a",
+    "label": "Create index \"ProfileAccount_profile_id_idx_ff36b76a\" on \"ProfileAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileAccount_profile_id_idx_ff36b76a",
+        "table": "ProfileAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileAccount_profile_id_idx_ff36b76a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount_profile_id_idx_ff36b76a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileAccount_profile_id_idx_ff36b76a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileAccount_profile_id_idx_ff36b76a\"",
+        "sql": "CREATE INDEX \"ProfileAccount_profile_id_idx_ff36b76a\" ON \"public\".\"ProfileAccount\" (\"profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileAccount_profile_id_idx_ff36b76a\" exists on \"ProfileAccount\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileAccount_profile_id_idx_ff36b76a\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileAccount\"",
+          "btree",
+          "[\"profile_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileComments.ProfileComments_comment_id_idx_fe121171",
+    "label": "Create index \"ProfileComments_comment_id_idx_fe121171\" on \"ProfileComments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileComments_comment_id_idx_fe121171",
+        "table": "ProfileComments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileComments_comment_id_idx_fe121171\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments_comment_id_idx_fe121171\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileComments_comment_id_idx_fe121171\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileComments_comment_id_idx_fe121171\"",
+        "sql": "CREATE INDEX \"ProfileComments_comment_id_idx_fe121171\" ON \"public\".\"ProfileComments\" (\"comment_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileComments_comment_id_idx_fe121171\" exists on \"ProfileComments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments_comment_id_idx_fe121171\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileComments\"",
+          "btree",
+          "[\"comment_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ProfileComments.ProfileComments_profile_id_idx_ff36b76a",
+    "label": "Create index \"ProfileComments_profile_id_idx_ff36b76a\" on \"ProfileComments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ProfileComments_profile_id_idx_ff36b76a",
+        "table": "ProfileComments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProfileComments_profile_id_idx_ff36b76a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments_profile_id_idx_ff36b76a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProfileComments_profile_id_idx_ff36b76a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProfileComments_profile_id_idx_ff36b76a\"",
+        "sql": "CREATE INDEX \"ProfileComments_profile_id_idx_ff36b76a\" ON \"public\".\"ProfileComments\" (\"profile_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProfileComments_profile_id_idx_ff36b76a\" exists on \"ProfileComments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ProfileComments_profile_id_idx_ff36b76a\"",
+          "i",
+          "I",
+          "\"public\".\"ProfileComments\"",
+          "btree",
+          "[\"profile_id\"]"
         ]
       }
     ]
@@ -1340,6 +1711,214 @@
     ]
   },
   {
+    "id": "foreignKey.ProfileAccount.ProfileAccount_profile_id_fkey",
+    "label": "Add foreign key \"ProfileAccount_profile_id_fkey\" on \"ProfileAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileAccount_profile_id_fkey",
+        "table": "ProfileAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileAccount_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileAccount_profile_id_fkey",
+          "public",
+          "\"public\".\"ProfileAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileAccount_profile_id_fkey\" on \"ProfileAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileAccount_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileAccount\"\nADD CONSTRAINT \"ProfileAccount_profile_id_fkey\"\nFOREIGN KEY (\"profile_id\")\nREFERENCES \"public\".\"Profiles\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileAccount_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileAccount_profile_id_fkey",
+          "public",
+          "\"public\".\"ProfileAccount\"",
+          "f",
+          "[\"profile_id\"]",
+          "\"public\".\"Profiles\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfileAccount.ProfileAccount_account_id_fkey",
+    "label": "Add foreign key \"ProfileAccount_account_id_fkey\" on \"ProfileAccount\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileAccount_account_id_fkey",
+        "table": "ProfileAccount"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileAccount_account_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileAccount_account_id_fkey",
+          "public",
+          "\"public\".\"ProfileAccount\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileAccount_account_id_fkey\" on \"ProfileAccount\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileAccount_account_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileAccount\"\nADD CONSTRAINT \"ProfileAccount_account_id_fkey\"\nFOREIGN KEY (\"account_id\")\nREFERENCES \"public\".\"Accounts\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileAccount_account_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileAccount_account_id_fkey",
+          "public",
+          "\"public\".\"ProfileAccount\"",
+          "f",
+          "[\"account_id\"]",
+          "\"public\".\"Accounts\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfileComments.ProfileComments_comment_id_fkey",
+    "label": "Add foreign key \"ProfileComments_comment_id_fkey\" on \"ProfileComments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileComments_comment_id_fkey",
+        "table": "ProfileComments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileComments_comment_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileComments_comment_id_fkey",
+          "public",
+          "\"public\".\"ProfileComments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileComments_comment_id_fkey\" on \"ProfileComments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileComments_comment_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileComments\"\nADD CONSTRAINT \"ProfileComments_comment_id_fkey\"\nFOREIGN KEY (\"comment_id\")\nREFERENCES \"public\".\"Comments\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileComments_comment_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileComments_comment_id_fkey",
+          "public",
+          "\"public\".\"ProfileComments\"",
+          "f",
+          "[\"comment_id\"]",
+          "\"public\".\"Comments\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ProfileComments.ProfileComments_profile_id_fkey",
+    "label": "Add foreign key \"ProfileComments_profile_id_fkey\" on \"ProfileComments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ProfileComments_profile_id_fkey",
+        "table": "ProfileComments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ProfileComments_profile_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ProfileComments_profile_id_fkey",
+          "public",
+          "\"public\".\"ProfileComments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ProfileComments_profile_id_fkey\" on \"ProfileComments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ProfileComments_profile_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ProfileComments\"\nADD CONSTRAINT \"ProfileComments_profile_id_fkey\"\nFOREIGN KEY (\"profile_id\")\nREFERENCES \"public\".\"Profiles\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ProfileComments_profile_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ProfileComments_profile_id_fkey",
+          "public",
+          "\"public\".\"ProfileComments\"",
+          "f",
+          "[\"profile_id\"]",
+          "\"public\".\"Profiles\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
     "id": "foreignKey.user_identities.user_identities_user_id_fkey",
     "label": "Add foreign key \"user_identities_user_id_fkey\" on \"user_identities\"",
     "operationClass": "additive",
@@ -1370,7 +1949,7 @@
     "execute": [
       {
         "description": "add FK \"user_identities_user_id_fkey\"",
-        "sql": "ALTER TABLE \"public\".\"user_identities\"\nADD CONSTRAINT \"user_identities_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+        "sql": "ALTER TABLE \"public\".\"user_identities\"\nADD CONSTRAINT \"user_identities_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"Accounts\" (\"id\")\nON DELETE CASCADE"
       }
     ],
     "postcheck": [
@@ -1383,7 +1962,7 @@
           "\"public\".\"user_identities\"",
           "f",
           "[\"user_id\"]",
-          "\"public\".\"User\"",
+          "\"public\".\"Accounts\"",
           "[\"id\"]",
           "c",
           "a"

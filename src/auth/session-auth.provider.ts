@@ -1,12 +1,12 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {AuthenticationRegistry, SessionCookieProvider, type SessionRecord} from "@nestjs/authentication";
-import type {User} from "../users/interfaces/users.interface.ts";
-import {UsersRepository} from "../users/users.repository.ts";
+import type {User} from "../accounts/interfaces/users.interface.ts";
+import {AccountsReepository} from "../accounts/accounts.repository.ts";
 
 @Injectable()
 export class SessionAuth extends SessionCookieProvider<User> {
     constructor(
-        @Inject(UsersRepository) private readonly userRepository: UsersRepository,
+        @Inject(AccountsReepository) private readonly userRepository: AccountsReepository,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry,
     ) {
         super();
