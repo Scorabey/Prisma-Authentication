@@ -1,14 +1,33 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { IProfile } from './interfaces/profiles.interface';
-import type { ProfileUpdateDto } from './dto/profile.schema';
+import type { ProfileUpdateDto, QueryProfileDto } from './dto/profile.schema';
 
 @Injectable()
 export class ProfilesService {
     constructor(@Inject(PrismaService) private readonly prismaService: PrismaService) {}
 
-    async findAll(): Promise<IProfile[]> {
-        return await this.prismaService.db.orm.public.Profiles.select(...PROFILE_FIELDS).all().toArray()
+    async findAll(query: QueryProfileDto): Promise<IProfile[]> {
+        const { limit, orderBy, page, search } = query;
+
+        let base = this.prismaService.db.orm.public.Profiles.select(...PROFILE_FIELDS)
+
+        if(search?.trim()) {
+            const pattern = `%${search.trim()}%`
+
+            base = base.where((profile) => profile.username.ilike(pattern))
+        }
+
+        const finnal = await base
+            .orderBy((order) =>
+                orderBy === "asc" ? order["username"].asc() : order["username"].desc()
+            )
+            .limit(limit)
+            .offset((page - 1) * limit)
+            .include("profileComments")
+            .all();
+
+        return finnal;
     }
 
     async findById(id: string): Promise<IProfile | null> {
@@ -18,17 +37,12 @@ export class ProfilesService {
             .first()
     }
 
-    async findByUsername(username: string): Promise<IProfile | null> {
-        return await this.prismaService.db.orm.public.Profiles
-            .select(...PROFILE_FIELDS)
-            .where({ username })
-            .first()
-    }
-
     async update(id: string, dto: ProfileUpdateDto): Promise<void> {
-        await this.prismaService.db.orm.public.Profiles
-            .where({ id })
+        const attacted = await this.prismaService.db.orm.public.Profiles
+            .where({ accountId: id })
             .update(dto)
+
+        if(!attacted) throw new NotFoundException("Profile by id, not found")
     }
 }
 
