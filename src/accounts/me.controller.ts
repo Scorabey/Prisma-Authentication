@@ -1,8 +1,8 @@
 import {Body, ConflictException, Controller, Get, Inject, Patch} from "@nestjs/common";
 import {Authenticate, CurrentUser, EmailVerificationService} from "@nestjs/authentication";
-import type {IAccount} from "./interfaces/accounts.interface.ts";
 import {AccountsReepository} from "./accounts.repository.ts";
 import {type EmailDto, emailSchema} from "../auth/dto/auth.schemas.ts";
+import type { IUsers } from "../users/interfaces/users.interface.ts";
 
 @Controller("me")
 export class MeController {
@@ -12,7 +12,7 @@ export class MeController {
     ) {}
 
     @Get()
-    me(@CurrentUser() user: IAccount) {
+    me(@CurrentUser() user: IUsers) {
         return user;
     }
 

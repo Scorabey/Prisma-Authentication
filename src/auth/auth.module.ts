@@ -17,9 +17,10 @@ import {MagicLinkController} from "./magic-link.controller.ts";
 import {SessionsController} from "./sessions.controller.ts";
 import {PrismaAuthStore} from "./prisma-auth.store.ts"
 import {PrismaModule} from '../prisma/prisma.module.ts';
+import { UsersModule } from '../users/users.module.ts';
 
 @Module({
-    imports: [AccountsModule, PrismaModule],
+    imports: [AccountsModule, PrismaModule, UsersModule],
     controllers: [
         AuthController,
         EmailVerificationController,

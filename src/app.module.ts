@@ -19,6 +19,7 @@ import {
 import {accountMail} from "./auth/account-mail.ts";
 import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filter.ts";
 import { ProfilesModule } from './profiles/profiles.module.js';
+import { UsersModule } from './users/users.module.js';
 
 @Module({
   imports: [
@@ -75,7 +76,8 @@ import { ProfilesModule } from './profiles/profiles.module.js';
       ]),
       AccountsModule,
       AuthModule,
-      ProfilesModule
+      ProfilesModule,
+      UsersModule
   ],
   controllers: [
     AppController

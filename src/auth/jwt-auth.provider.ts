@@ -1,12 +1,12 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {AuthenticationRegistry, JwtBearerProvider, type JwtClaims} from "@nestjs/authentication";
-import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
-import {AccountsReepository} from "../accounts/accounts.repository.ts";
+import type { IUsers } from "../users/interfaces/users.interface.ts";
+import { UsersRepository } from "../users/users.repository.ts";
 
 @Injectable()
-export class JwtAuth extends JwtBearerProvider<IAccount> {
+export class JwtAuth extends JwtBearerProvider<Omit<IUsers, "accountId">> {
     constructor(
-        @Inject(AccountsReepository) private readonly AccountsReepository: AccountsReepository,
+        @Inject(UsersRepository) private readonly usersRepository: UsersRepository,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry,
     ) {
         super({ realm: 'store' });
@@ -14,6 +14,6 @@ export class JwtAuth extends JwtBearerProvider<IAccount> {
     }
 
     validate({ sub }: JwtClaims) {
-        return sub ? this.AccountsReepository.findById(sub) : null;
+        return sub ? this.usersRepository.getById(sub) : null;
     }
 }
