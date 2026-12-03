@@ -1,10 +1,10 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {AuthenticationRegistry, JwtBearerProvider, type JwtClaims} from "@nestjs/authentication";
-import type {User} from "../accounts/interfaces/users.interface.ts";
+import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 import {AccountsReepository} from "../accounts/accounts.repository.ts";
 
 @Injectable()
-export class JwtAuth extends JwtBearerProvider<User> {
+export class JwtAuth extends JwtBearerProvider<IAccount> {
     constructor(
         @Inject(AccountsReepository) private readonly AccountsReepository: AccountsReepository,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry,

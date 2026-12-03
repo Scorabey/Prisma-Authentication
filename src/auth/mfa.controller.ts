@@ -8,7 +8,7 @@ import {
     type SessionRecord, SessionService,
     SignInService, TokenService
 } from "@nestjs/authentication";
-import type {User} from "../accounts/interfaces/users.interface.ts";
+import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 
 @Controller("auth/mfa")
 export class MfaController {
@@ -20,13 +20,13 @@ export class MfaController {
     ) {}
 
     @Post("enroll")
-    enroll(@CurrentUser() user: User) {
+    enroll(@CurrentUser() user: IAccount) {
         return this.mfaService.enroll(user.id, user.email)
     }
 
     @Authenticate({ mfa: true })
     @Post('replace')
-    replace(@CurrentUser() user: User) {
+    replace(@CurrentUser() user: IAccount) {
         return this.mfaService.enroll(user.id, user.email, { replace: true });
     }
 

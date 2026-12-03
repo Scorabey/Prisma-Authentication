@@ -18,6 +18,7 @@ import {
 } from "@nestjs/throttler";
 import {accountMail} from "./auth/account-mail.ts";
 import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filter.ts";
+import { ProfilesModule } from './profiles/profiles.module.js';
 
 @Module({
   imports: [
@@ -73,7 +74,8 @@ import {ThrottlerExceptionFilter} from "./common/filters/TthrottleException.filt
           },
       ]),
       AccountsModule,
-      AuthModule
+      AuthModule,
+      ProfilesModule
   ],
   controllers: [
     AppController

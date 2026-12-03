@@ -8,7 +8,7 @@ import {
     HttpStatus, Inject,
     Post,
 } from "@nestjs/common";
-import type {User} from "../accounts/interfaces/users.interface.ts";
+import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 import { minutes, Throttle } from "@nestjs/throttler";
 
 @Controller('auth/email')
@@ -32,7 +32,7 @@ export class EmailVerificationController {
     })
     @Post('verification')
     @HttpCode(HttpStatus.ACCEPTED)
-    async resend(@CurrentUser() user: User) {
+    async resend(@CurrentUser() user: IAccount) {
         if(user.emailVerified) {
             throw new ConflictException("Email address already verified");
         }

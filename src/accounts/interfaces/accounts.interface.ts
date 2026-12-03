@@ -1,4 +1,4 @@
-export interface User {
+export interface IAccount {
     id: string
     email: string
     emailVerified: boolean

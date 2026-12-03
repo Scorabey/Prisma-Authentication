@@ -1,6 +1,6 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {PrismaService} from "../prisma/prisma.service.ts";
-import type {User} from "./interfaces/users.interface.ts";
+import type {IAccount} from "./interfaces/accounts.interface.ts";
 import { customAlphabet } from 'nanoid';
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
@@ -15,7 +15,7 @@ export class AccountsReepository {
         @Inject(PrismaService) private readonly prismaService: PrismaService
     ) {}
 
-    async findAll(): Promise<User[]> {
+    async findAll(): Promise<IAccount[]> {
         return await this.prismaService.db.orm.public.Accounts.select(...USER_FIELDS).all().toArray();
     }
 
@@ -23,7 +23,7 @@ export class AccountsReepository {
         email: string,
         passwordHash: string | null,
         { emailVerified = false }: { emailVerified?: boolean } = {},
-    ): Promise<User> {
+    ): Promise<IAccount> {
         const account = await this.prismaService.db.transaction(async (tx) => {
             const account = await tx.orm.public.Accounts
                 .select(...USER_FIELDS)
@@ -54,21 +54,21 @@ export class AccountsReepository {
         //     })
     }
 
-    async findById(id: string): Promise<User | null> {
+    async findById(id: string): Promise<IAccount | null> {
         return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ id })
             .first();
     }
 
-    async findByEmail(email: string): Promise<User | null> {
+    async findByEmail(email: string): Promise<IAccount | null> {
         return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ email })
             .first();
     }
 
-    async findCredentials(email: string): Promise<{ user: User, passwordHash: string | null } | null> {
+    async findCredentials(email: string): Promise<{ user: IAccount, passwordHash: string | null } | null> {
         const result = await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS, "passwordHash")
             .where({ email: normalize(email) })
@@ -89,7 +89,7 @@ export class AccountsReepository {
             .update({ passwordHash })
     }
 
-    async updateEmail(email: string, id: string): Promise<User | null> {
+    async updateEmail(email: string, id: string): Promise<IAccount | null> {
         return await this.prismaService.db.orm.public.Accounts
             .select(...USER_FIELDS)
             .where({ id })
@@ -104,7 +104,7 @@ export class AccountsReepository {
         return updated !== null;
     }
 
-    async findByIdentity(provider: string, subject: string): Promise<User | null> {
+    async findByIdentity(provider: string, subject: string): Promise<IAccount | null> {
         const found = await this.prismaService.db.orm.public.UserIdentity
             .select("userId")
             .where({ provider, subject })
@@ -113,7 +113,7 @@ export class AccountsReepository {
         return found ? this.findById(found.userId) : null;
     }
 
-    async linkIdentity(userId: string, provider: string, subject: string): Promise<User | null> {
+    async linkIdentity(userId: string, provider: string, subject: string): Promise<IAccount | null> {
          await this.prismaService.db.orm.public.UserIdentity.select(
             "id",
             "userId",

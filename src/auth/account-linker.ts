@@ -7,7 +7,7 @@ import {
 } from "@nestjs/authentication";
 import {AccountsReepository} from "../accounts/accounts.repository.ts";
 import type {OAuthToken} from "alchemy/GCP/CloudScheduler";
-import type {User} from "../accounts/interfaces/users.interface.ts";
+import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 
 @Injectable()
 export class AccountLinker extends OidcAccountResolver {
@@ -19,7 +19,7 @@ export class AccountLinker extends OidcAccountResolver {
         registry.registerHandler('oidc', this)
     }
 
-    async resolveUser(profile: OidcProfile, _tokens: OAuthToken, { linkTo }: OidcResolveContext): Promise<User | null> {
+    async resolveUser(profile: OidcProfile, _tokens: OAuthToken, { linkTo }: OidcResolveContext): Promise<IAccount | null> {
         const linked = await this.AccountsReepository.findByIdentity(profile.provider, profile.subject)
         if (linkTo) {
             if(linked && linked.id !== linkTo.id) {

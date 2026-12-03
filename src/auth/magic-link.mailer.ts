@@ -2,7 +2,7 @@ import {ForbiddenException, Inject, Injectable, UnauthorizedException} from "@ne
 import {type Mailable, Mailer} from "@nestjs/mail";
 import {AuthenticationRegistry, type MagicLink, MagicLinkHandler} from "@nestjs/authentication";
 import {AccountsReepository} from "../accounts/accounts.repository.ts";
-import type {User} from "../accounts/interfaces/users.interface.ts";
+import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 
 @Injectable()
 export class MagicLinkMail implements Mailable<MagicLink> {
