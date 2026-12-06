@@ -968,7 +968,7 @@
                 }
               },
               "avatar": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -2041,7 +2041,7 @@
                 "avatar": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "description": {
                   "codecId": "sql/varchar@1",
@@ -2436,7 +2436,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "076d420c44263a9b511bb9c21e8969b165f99c52a7e9a366f1e1ec53d56efdad"
+    "storageHash": "eb2adada281298abf453e11498084cb8342cb934e1e825736fa925d461370a5d"
   },
   "execution": {
     "executionHash": "70b76327444376ad11ed8bb652ecf551f26d9a7259d29128598d17dfd1903d27",

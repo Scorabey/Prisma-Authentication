@@ -23,7 +23,7 @@ model Profiles {
   id              Uuid              @id @onCreate(uuid())
   accountId       Uuid              @unique @map("account_id")
   username        VarChar(36)       @unique
-  avatar          String
+  avatar          String?
   description     VarChar(500)?
   account         Accounts          @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileComments ProfileComments[]

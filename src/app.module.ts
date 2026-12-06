@@ -84,7 +84,7 @@ import { UsersModule } from './users/users.module.js';
   ],
   providers: [
     PrismaService,
-      { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true }) },
+      // { provide: APP_PIPE, useValue: new ValidationPipe({ whitelist: true }) },
       { provide: APP_FILTER, useClass: ThrottlerExceptionFilter },
       {
           provide: APP_GUARD,

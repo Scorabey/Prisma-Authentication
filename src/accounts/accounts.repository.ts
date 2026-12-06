@@ -36,7 +36,6 @@ export class AccountsReepository {
             await tx.orm.public.Profiles
                 .create({
                     username: this.generateNickname(),
-                    avatar: "/public/avatar-placeholder.png",
                     accountId: account.id
                 })
 

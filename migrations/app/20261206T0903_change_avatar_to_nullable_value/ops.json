@@ -1,0 +1,49 @@
+[
+  {
+    "id": "alterNullability.dropNotNull.profiles.avatar",
+    "label": "Drop NOT NULL on \"profiles\".\"avatar\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "avatar",
+        "table": "profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"avatar\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "profiles",
+          "avatar"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"avatar\" on \"profiles\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"avatar\"",
+        "sql": "ALTER TABLE \"public\".\"profiles\" ALTER COLUMN \"avatar\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"avatar\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "profiles",
+          "avatar",
+          "YES"
+        ]
+      }
+    ]
+  }
+]
