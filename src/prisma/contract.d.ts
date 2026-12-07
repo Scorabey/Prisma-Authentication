@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'eb2adada281298abf453e11498084cb8342cb934e1e825736fa925d461370a5d'>;
+  StorageHashBase<'494cac59a3d25b6da3b6c76501736670d8acd7b87c7647cf8ad02c686a342fb9'>;
 export type ExecutionHash =
-  ExecutionHashBase<'70b76327444376ad11ed8bb652ecf551f26d9a7259d29128598d17dfd1903d27'>;
+  ExecutionHashBase<'0fafde9a257cb96e621a24b81f74dbfecb76bc4d6c01df08874c386cff3a3d45'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -335,11 +335,9 @@ export namespace Models {
       | 'sessions';
   };
   export type public_Comments = {
-    createdAt: FieldOutputTypes['public']['Comments']['createdAt'];
     description: FieldOutputTypes['public']['Comments']['description'];
     id: FieldOutputTypes['public']['Comments']['id'];
     rate: FieldOutputTypes['public']['Comments']['rate'];
-    updatedAt: FieldOutputTypes['public']['Comments']['updatedAt'];
     profileComments: public_ProfileComments | null;
     readonly [RelationKeys]?: 'profileComments';
   };
@@ -548,13 +546,6 @@ type ContractBase = Omit<
             };
             readonly comments: {
               columns: {
-                readonly created_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly many: false;
-                };
                 readonly description: {
                   readonly dataType: 'pg/varchar';
                   readonly codecId: 'sql/varchar@1';
@@ -574,16 +565,17 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly updated_at: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'comments_rate_idx_1ac1a2ee';
+                  readonly prefix: 'comments_rate_idx';
+                  readonly columns: readonly ['rate'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
             readonly email_tokens: {
@@ -974,6 +966,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['comment_id'] }];
               indexes: readonly [
                 {
+                  readonly name: 'profile_comments_profile_id_created_at_idx_fc99acdf';
+                  readonly prefix: 'profile_comments_profile_id_created_at_idx';
+                  readonly columns: readonly ['profile_id', 'created_at'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'profile_comments_profile_id_idx_ff36b76a';
                   readonly prefix: 'profile_comments_profile_id_idx';
                   readonly columns: readonly ['profile_id'];
@@ -1047,7 +1045,14 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['account_id'] },
                 { readonly columns: readonly ['username'] },
               ];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'profiles_account_id_username_idx_58722065';
+                  readonly prefix: 'profiles_account_id_username_idx';
+                  readonly columns: readonly ['account_id', 'username'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -1513,13 +1518,6 @@ type ContractBase = Omit<
           };
           readonly Comments: {
             readonly fields: {
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
-              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: {
@@ -1535,13 +1533,6 @@ type ContractBase = Omit<
               readonly rate: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                };
               };
             };
             readonly relations: {
@@ -1562,11 +1553,9 @@ type ContractBase = Omit<
               readonly table: 'comments';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'created_at' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly rate: { readonly column: 'rate' };
-                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -2309,15 +2298,6 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'comments';
             readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
-          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'comments';
-            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

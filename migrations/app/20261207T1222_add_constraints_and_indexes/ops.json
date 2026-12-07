@@ -1,0 +1,246 @@
+[
+  {
+    "id": "dropColumn.comments.created_at",
+    "label": "Drop column \"created_at\" from \"comments\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "created_at",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"created_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "comments",
+          "created_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"created_at\" on \"comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"created_at\"",
+        "sql": "ALTER TABLE \"public\".\"comments\" DROP COLUMN \"created_at\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"created_at\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "comments",
+          "created_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"created_at\" on \"comments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.comments.updated_at",
+    "label": "Drop column \"updated_at\" from \"comments\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "updated_at",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"updated_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "comments",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"updated_at\" on \"comments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"updated_at\"",
+        "sql": "ALTER TABLE \"public\".\"comments\" DROP COLUMN \"updated_at\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"updated_at\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "comments",
+          "updated_at"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"updated_at\" on \"comments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.comments.comments_rate_idx_1ac1a2ee",
+    "label": "Create index \"comments_rate_idx_1ac1a2ee\" on \"comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "comments_rate_idx_1ac1a2ee",
+        "table": "comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"comments_rate_idx_1ac1a2ee\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"comments_rate_idx_1ac1a2ee\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"comments_rate_idx_1ac1a2ee\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"comments_rate_idx_1ac1a2ee\"",
+        "sql": "CREATE INDEX \"comments_rate_idx_1ac1a2ee\" ON \"public\".\"comments\" (\"rate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"comments_rate_idx_1ac1a2ee\" exists on \"comments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"comments_rate_idx_1ac1a2ee\"",
+          "i",
+          "I",
+          "\"public\".\"comments\"",
+          "btree",
+          "[\"rate\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.profile_comments.profile_comments_profile_id_created_at_idx_fc99acdf",
+    "label": "Create index \"profile_comments_profile_id_created_at_idx_fc99acdf\" on \"profile_comments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "profile_comments_profile_id_created_at_idx_fc99acdf",
+        "table": "profile_comments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"profile_comments_profile_id_created_at_idx_fc99acdf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profile_comments_profile_id_created_at_idx_fc99acdf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"profile_comments_profile_id_created_at_idx_fc99acdf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"profile_comments_profile_id_created_at_idx_fc99acdf\"",
+        "sql": "CREATE INDEX \"profile_comments_profile_id_created_at_idx_fc99acdf\" ON \"public\".\"profile_comments\" (\"profile_id\", \"created_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"profile_comments_profile_id_created_at_idx_fc99acdf\" exists on \"profile_comments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"profile_comments_profile_id_created_at_idx_fc99acdf\"",
+          "i",
+          "I",
+          "\"public\".\"profile_comments\"",
+          "btree",
+          "[\"profile_id\",\"created_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.profiles.profiles_account_id_username_idx_58722065",
+    "label": "Create index \"profiles_account_id_username_idx_58722065\" on \"profiles\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "profiles_account_id_username_idx_58722065",
+        "table": "profiles"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"profiles_account_id_username_idx_58722065\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"profiles_account_id_username_idx_58722065\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"profiles_account_id_username_idx_58722065\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"profiles_account_id_username_idx_58722065\"",
+        "sql": "CREATE INDEX \"profiles_account_id_username_idx_58722065\" ON \"public\".\"profiles\" (\"account_id\", \"username\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"profiles_account_id_username_idx_58722065\" exists on \"profiles\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"profiles_account_id_username_idx_58722065\"",
+          "i",
+          "I",
+          "\"public\".\"profiles\"",
+          "btree",
+          "[\"account_id\",\"username\"]"
+        ]
+      }
+    ]
+  }
+]

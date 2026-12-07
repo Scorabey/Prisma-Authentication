@@ -16,6 +16,7 @@ model Accounts {
   mfaFailures       MfaFailures[]
   emailTokens       EmailTokens[]
 
+  @@index([email])
   @@map("accounts")
 }
 
@@ -28,17 +29,17 @@ model Profiles {
   account         Accounts          @relation(fields: [accountId], references: [id], onDelete: Cascade)
   profileComments ProfileComments[]
 
+  @@index([accountId, username])
   @@map("profiles")
 }
 
 model Comments {
-  id              Uuid              @id @onCreate(uuid())
+  id              Uuid             @id @onCreate(uuid())
   rate            Int
   description     VarChar(500)?
-  createdAt       TimestamptzJsDate @default(now()) @map("created_at")
-  updatedAt       TimestamptzJsDate @onCreate(now()) @onUpdate(now()) @map("updated_at")
   profileComments ProfileComments?
 
+  @@index([rate])
   @@map("comments")
 }
 
@@ -52,7 +53,7 @@ model ProfileComments {
   profile   Profiles?         @relation(fields: [profileId], references: [id], onDelete: SetNull)
 
   @@map("profile_comments")
-  @@index([profileId])
+  @@index([profileId, createdAt])
 }
 
 model UserIdentity {

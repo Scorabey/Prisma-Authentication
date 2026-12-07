@@ -314,13 +314,6 @@
           },
           "Comments": {
             "fields": {
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "kind": "scalar"
-                }
-              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -342,13 +335,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamptz-date@1",
                   "kind": "scalar"
                 }
               }
@@ -373,9 +359,6 @@
             },
             "storage": {
               "fields": {
-                "createdAt": {
-                  "column": "created_at"
-                },
                 "description": {
                   "column": "description"
                 },
@@ -384,9 +367,6 @@
                 },
                 "rate": {
                   "column": "rate"
-                },
-                "updatedAt": {
-                  "column": "updated_at"
                 }
               },
               "namespaceId": "public",
@@ -1467,15 +1447,6 @@
             },
             "comments": {
               "columns": {
-                "created_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false
-                },
                 "description": {
                   "codecId": "sql/varchar@1",
                   "dataType": "pg/varchar",
@@ -1493,15 +1464,19 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
-                },
-                "updated_at": {
-                  "codecId": "pg/timestamptz-date@1",
-                  "dataType": "pg/timestamptz",
-                  "nullable": false
                 }
               },
               "foreignKeys": [],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "rate"
+                  ],
+                  "name": "comments_rate_idx_1ac1a2ee",
+                  "prefix": "comments_rate_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2011,6 +1986,15 @@
               "indexes": [
                 {
                   "columns": [
+                    "profile_id",
+                    "created_at"
+                  ],
+                  "name": "profile_comments_profile_id_created_at_idx_fc99acdf",
+                  "prefix": "profile_comments_profile_id_created_at_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "profile_id"
                   ],
                   "name": "profile_comments_profile_id_idx_ff36b76a",
@@ -2089,7 +2073,17 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "account_id",
+                    "username"
+                  ],
+                  "name": "profiles_account_id_username_idx_58722065",
+                  "prefix": "profiles_account_id_username_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -2436,10 +2430,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "eb2adada281298abf453e11498084cb8342cb934e1e825736fa925d461370a5d"
+    "storageHash": "494cac59a3d25b6da3b6c76501736670d8acd7b87c7647cf8ad02c686a342fb9"
   },
   "execution": {
-    "executionHash": "70b76327444376ad11ed8bb652ecf551f26d9a7259d29128598d17dfd1903d27",
+    "executionHash": "0fafde9a257cb96e621a24b81f74dbfecb76bc4d6c01df08874c386cff3a3d45",
     "mutations": {
       "defaults": [
         {
@@ -2476,21 +2470,6 @@
           "ref": {
             "entry": "comments",
             "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "comments",
-            "field": "updated_at",
             "namespace": "public"
           }
         },
