@@ -130,7 +130,7 @@ export class AccountsReepository {
     }
 
     private generateNickname() {
-        return `${PREFIX}${nano()}`
+        return `${PREFIX}${nano()}`.toLowerCase()
     }
 }
 

@@ -40,7 +40,11 @@ export class ProfilesService {
     async update(id: string, dto: ProfileUpdateDto): Promise<void> {
         const attacted = await this.prismaService.db.orm.public.Profiles
             .where({ accountId: id })
-            .update(dto)
+            .update({
+                avatar: dto.avatar,
+                description: dto.description,
+                username: dto.username?.toLowerCase()
+            })
 
         if(!attacted) throw new NotFoundException("Profile by id, not found")
     }
