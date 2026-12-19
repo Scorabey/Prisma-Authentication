@@ -10,7 +10,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.enableCors({
-    origin: [process.env.APP_URL],
+    origin: [process.env.APP_URL!],
     methods: ["GET", "POST", "PATCH", "DELETE", "PUT", "OPTIONS"],
     credentials: true,
     maxAge: 86400,
