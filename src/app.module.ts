@@ -7,7 +7,7 @@ import { AuthenticationModule, google } from "@nestjs/authentication";
 import { FileTemplateEngine, LogMailTransport, MailModule, SmtpTransport } from "@nestjs/mail";
 import "dotenv/config"
 import { join } from "node:path";
-import { APP_FILTER, APP_GUARD, APP_PIPE, Reflector } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD, Reflector } from "@nestjs/core";
 import {
   minutes,
   normalizeIp,
@@ -27,7 +27,7 @@ import { UsersModule } from './users/users.module.js';
       useFactory: () => ({
         transport: process.env.SMTP_URL ? new SmtpTransport({ url: process.env.SMTP_URL }) : new LogMailTransport(),
         templates: new FileTemplateEngine({ dir: join(import.meta.dirname, 'mail/templates') }),
-        from: 'Scorabey <scorabey1@gmail.com>'
+        from: 'Scorabey <satlovdanijl@gmail.com>'
       })
     }),
     AuthenticationModule.forRootAsync({
@@ -36,7 +36,7 @@ import { UsersModule } from './users/users.module.js';
           absoluteTtl: '14d',
           idleTtl: '3d',
           metadata: (request) => ({ userAgent: request.headers['user-agent'] }),
-          trustedOrigins: [process.env.APP_URL!],
+          trustedOrigins: [process.env.APP_URL!, "http://0.0.0.0:3000", "http://192.168.31.234:3000"],
           cookie: { secure: process.env.NODE_ENV === "production" }
         },
         accessToken: {
