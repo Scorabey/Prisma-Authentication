@@ -4,6 +4,7 @@ import { defineConfig as composer } from "@prisma/composer/config";
 import { nodeBuild } from "@prisma/composer/node/control";
 import { prismaCloud, prismaState } from "@prisma/composer-prisma-cloud/control";
 import "dotenv/config";
+import databaseUrl from "./src/prisma/database-url";
 
 export default definePrismaConfig({
   skills: {
@@ -12,7 +13,7 @@ export default definePrismaConfig({
   orm: ormConfig({
     contract: "./src/prisma/contract.prisma",
     db: {
-      connection: process.env.DATABASE_URL!,
+      connection: databaseUrl(),
     },
   }),
   composer: composer({

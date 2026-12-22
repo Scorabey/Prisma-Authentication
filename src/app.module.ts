@@ -1,4 +1,4 @@
-import { Module, ValidationPipe } from "@nestjs/common";
+import { Module } from "@nestjs/common";
 import { AppController } from "./app.controller";
 import { PrismaService } from "./prisma/prisma.service.ts";
 import { AccountsModule } from './accounts/accounts.module.js';
@@ -37,7 +37,7 @@ import { UsersModule } from './users/users.module.js';
           idleTtl: '3d',
           metadata: (request) => ({ userAgent: request.headers['user-agent'] }),
           trustedOrigins: [process.env.APP_URL!, "http://0.0.0.0:3000", "http://192.168.31.234:3000"],
-          cookie: { secure: process.env.NODE_ENV === "production" }
+          cookie: { secure: false /*process.env.NODE_ENV === "production"*/ } // Uncomment, if your site has domain https
         },
         accessToken: {
           key: process.env.JWT_SECRET!,
@@ -66,12 +66,19 @@ import { UsersModule } from './users/users.module.js';
       })
     }),
     ThrottlerModule.forRoot([
-      { name: "default", ttl: minutes(1), limit: 100 },
+      {
+        name: "default",
+        ttl: minutes(1),
+        limit: 100,
+        skipIf: () => process.env.DISABLE_THROTTLE === 'true'
+      },
       {
         name: 'account',
         ttl: minutes(15),
         limit: 5,
-        skipIf: (context) => !accountMail(context.switchToHttp().getRequest()),
+        skipIf: (context) =>
+          !accountMail(context.switchToHttp().getRequest()) ||
+          process.env.DISABLE_THROTTLE === 'true',
         getTracker: (req) => `${accountMail(req)}|${normalizeIp(req.ip)}`,
       },
     ]),
