@@ -1,7 +1,7 @@
 import {ForbiddenException, Inject, Injectable, UnauthorizedException} from "@nestjs/common";
 import {type Mailable, Mailer} from "@nestjs/mail";
 import {AuthenticationRegistry, type MagicLink, MagicLinkHandler} from "@nestjs/authentication";
-import {AccountsReepository} from "../accounts/accounts.repository.ts";
+import {AccountsRepository} from "../accounts/accounts.repository.ts";
 import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 
 @Injectable()
@@ -18,7 +18,7 @@ export class MagicLinkMail implements Mailable<MagicLink> {
 @Injectable()
 export class MagicLinkMailer extends MagicLinkHandler {
     constructor(
-        @Inject(AccountsReepository) private readonly AccountsReepository: AccountsReepository,
+        @Inject(AccountsRepository) private readonly AccountsRepository: AccountsRepository,
         @Inject(Mailer) private readonly mailer: Mailer,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry,
     ) {
@@ -31,9 +31,9 @@ export class MagicLinkMailer extends MagicLinkHandler {
     }
 
     async resolveUser(email: string) {
-        const user = await this.AccountsReepository.findByEmail(email);
+        const user = await this.AccountsRepository.findByEmail(email);
         if (!user) {
-            return this.AccountsReepository.create(email, null, { emailVerified: true })
+            return this.AccountsRepository.create(email, null, { emailVerified: true })
         }
         if (!user.emailVerified) {
             throw new ForbiddenException("Sign in with your password, or reset it")

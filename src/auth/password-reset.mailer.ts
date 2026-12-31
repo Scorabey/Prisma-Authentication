@@ -1,7 +1,7 @@
 import {Inject, Injectable} from "@nestjs/common";
 import { type Mailable, Mailer} from "@nestjs/mail";
 import {AuthenticationRegistry, PasswordResetHandler, type PasswordResetLink} from "@nestjs/authentication";
-import {AccountsReepository} from "../accounts/accounts.repository.ts";
+import {AccountsRepository} from "../accounts/accounts.repository.ts";
 
 @Injectable()
 export class PasswordResetMail implements Mailable<PasswordResetLink> {
@@ -17,7 +17,7 @@ export class PasswordResetMail implements Mailable<PasswordResetLink> {
 @Injectable()
 export class PasswordResetMailer extends PasswordResetHandler {
     constructor(
-        @Inject(AccountsReepository) private readonly AccountsReepository: AccountsReepository,
+        @Inject(AccountsRepository) private readonly AccountsRepository: AccountsRepository,
         @Inject(Mailer) private readonly mailer: Mailer,
         @Inject(AuthenticationRegistry) registry: AuthenticationRegistry
     ) {
@@ -26,7 +26,7 @@ export class PasswordResetMailer extends PasswordResetHandler {
     }
 
     async findUser(email: string): Promise<{ id: string, email: string, passwordHash: string | null } | null> {
-        const found = await this.AccountsReepository.findCredentials(email);
+        const found = await this.AccountsRepository.findCredentials(email);
         return found && { id: found.user.id, email: found.user.email, passwordHash: found.passwordHash };
     }
 
@@ -35,6 +35,6 @@ export class PasswordResetMailer extends PasswordResetHandler {
     }
 
     updatePassword(userId: string, passwordHash: string): Promise<void> {
-        return this.AccountsReepository.updatePasswordHash(userId, passwordHash);
+        return this.AccountsRepository.updatePasswordHash(userId, passwordHash);
     }
 }

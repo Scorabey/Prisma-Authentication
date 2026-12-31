@@ -1,12 +1,12 @@
 import {ConflictException, Inject, Injectable} from "@nestjs/common";
-import {AccountsReepository} from "../accounts/accounts.repository.ts";
+import {AccountsRepository} from "../accounts/accounts.repository.ts";
 import {PasswordHasher} from "@nestjs/authentication";
 import type {IAccount} from "../accounts/interfaces/accounts.interface.ts";
 
 @Injectable()
 export class CredentialsService {
     constructor(
-        @Inject(AccountsReepository) private readonly userRepository: AccountsReepository,
+        @Inject(AccountsRepository) private readonly userRepository: AccountsRepository,
         @Inject(PasswordHasher) private readonly passwordHasher: PasswordHasher,
     ) {}
 

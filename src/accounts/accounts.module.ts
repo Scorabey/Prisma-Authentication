@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
-import {AccountsReepository} from "./accounts.repository.ts";
+import {AccountsRepository} from "./accounts.repository.ts";
 import {PrismaModule} from "../prisma/prisma.module.ts";
 import {MeController} from "./me.controller.ts";
 
 @Module({
     imports: [PrismaModule],
-    providers: [AccountsReepository],
+    providers: [AccountsRepository],
     controllers: [MeController],
-    exports: [AccountsReepository]
+    exports: [AccountsRepository]
 })
 export class AccountsModule {}

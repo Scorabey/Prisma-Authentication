@@ -17,7 +17,7 @@ ENV NODE_ENV=development
 EXPOSE 4321
 RUN chown 1000:1000 /opt/app
 USER 1000:1000
-RUN npx prisma contract emit
+RUN DATABASE_URL="postgresql://build:build@localhost:5432/db" npx prisma contract emit
 CMD ["npm", "run", "dev"]
 
 # Stage building: 02:2
@@ -25,7 +25,7 @@ FROM node:22-alpine AS build
 WORKDIR /opt/app
 COPY --from=deps /opt/app/node_modules ./node_modules
 COPY . .
-RUN npx prisma contract emit && npm run build
+RUN DATABASE_URL="postgresql://build:build@localhost:5432/db" npx prisma contract emit && npm run build
 
 # Stage production dependencies: 03
 FROM node:22-alpine AS prod-deps
