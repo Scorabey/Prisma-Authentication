@@ -25,10 +25,10 @@ export class AccountsRepository {
 
   async create(
     email: string,
-    passwordHash: string,
+    passwordHash: string | null,
     { emailVerified = false }: { emailVerified?: boolean } = {},
   ): Promise<IAccount> {
-    this.isScryptHash(passwordHash);
+    if (passwordHash) this.isScryptHash(passwordHash);
     this.isValidEmail(email);
     const account = await this.prismaService.db.transaction(async (tx) => {
       const account = await tx.orm.public.Accounts.select(
