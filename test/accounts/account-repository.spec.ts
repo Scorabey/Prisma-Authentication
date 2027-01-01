@@ -1,14 +1,13 @@
-import { BadRequestException, INestApplication } from "@nestjs/common";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import {
+  BadRequestException,
+  ConflictException,
+  INestApplication,
+  NotFoundException,
+} from "@nestjs/common";
+import { describe, afterAll, beforeAll, expect, it } from "vitest";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../../src/app.module.ts";
-import { describe } from "node:test";
-import {
-  AccountsRepository,
-  isValidEmail,
-  isValidUuid,
-} from "../../src/accounts/accounts.repository.ts";
-import { PrismaService } from "../../src/prisma/prisma.service.ts";
+import { AccountsRepository } from "../../src/accounts/accounts.repository.ts";
 import { MeController } from "../../src/accounts/me.controller.ts";
 import { IAccount } from "../../src/accounts/interfaces/accounts.interface.ts";
 
@@ -24,8 +23,6 @@ const updatedPasswordHash: string =
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-    providers: [AccountsRepository, PrismaService],
-    controllers: [MeController],
   }).compile();
   app = moduleRef.createNestApplication();
   await app.init();
@@ -38,7 +35,7 @@ afterAll(async () => {
   await app.close();
 });
 
-describe("MeController && AccountsRepository", () => {
+describe("AccountsRepository", () => {
   describe("AccountsRepository create", () => {
     it("create test user", async () => {
       const result = await accountsRepository.create(email, passwordHash);
@@ -65,12 +62,17 @@ describe("MeController && AccountsRepository", () => {
         accountsRepository.create(email, "notvalidhash"),
       ).rejects.toThrow(BadRequestException);
     });
+    it("create user without hash", async () => {
+      const result = await accountsRepository.create("test2@example.com", null);
+
+      expect(result.email).toEqual("test2@example.com");
+    });
   });
   describe("AccountsRepository findAll", () => {
     it("find all users", async () => {
       const rows = await accountsRepository.findAll();
 
-      expect(rows).toHaveLength(1);
+      expect(rows).toHaveLength(2);
     });
   });
   describe("AccountsRepository findById", () => {
@@ -223,6 +225,59 @@ describe("MeController && AccountsRepository", () => {
       await expect(
         accountsRepository.markEmailVerified(account.id, "notvalidemail"),
       ).rejects.toThrow(BadRequestException);
+    });
+  });
+  describe("AccountsRepository linkIdentity", () => {
+    it("Link account identity", async () => {
+      const result = await accountsRepository.linkIdentity(
+        account.id,
+        "google",
+        "test",
+      );
+
+      expect(result?.id).toEqual(account.id);
+    });
+    it("Link account identity with not valid id", async () => {
+      await expect(
+        accountsRepository.linkIdentity("notvalidid", "google", "test"),
+      ).rejects.toThrow(BadRequestException);
+    });
+    it("Link account identity with not exist id", async () => {
+      await expect(
+        accountsRepository.linkIdentity(
+          crypto.randomUUID(),
+          "google",
+          "newtest",
+        ),
+      ).rejects.toThrow(NotFoundException);
+    });
+    it("Link already linked account", async () => {
+      await expect(
+        accountsRepository.linkIdentity(account.id, "google", "test"),
+      ).rejects.toThrow(ConflictException);
+    });
+  });
+  describe("AccountsRepository findByIdentity", () => {
+    it("create user identity and find", async () => {
+      const result = await accountsRepository.findByIdentity("google", "test");
+
+      expect(result?.id).toEqual(account.id);
+    });
+    it("find with not exist provider", async () => {
+      const result = await accountsRepository.findByIdentity(
+        "notexist",
+        "test",
+      );
+
+      expect(result).toBeNull();
+    });
+    it("find with not exist subject", async () => {
+      const result = await accountsRepository.findByIdentity(
+        "google",
+        "notexist",
+      );
+
+      expect(result).toBeNull();
     });
   });
 });

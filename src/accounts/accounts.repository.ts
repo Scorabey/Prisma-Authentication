@@ -1,7 +1,14 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  NotFoundException,
+  Inject,
+  Injectable,
+  ConflictException,
+} from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.ts";
 import type { IAccount } from "./interfaces/accounts.interface.ts";
 import { customAlphabet } from "nanoid";
+import { SqlQueryError } from "@prisma/orm-family-sql/errors";
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 const PREFIX = "user_";
@@ -138,18 +145,32 @@ export class AccountsRepository {
     provider: string,
     subject: string,
   ): Promise<IAccount | null> {
-    await this.prismaService.db.orm.public.UserIdentity.select(
-      "id",
-      "userId",
-      "provider",
-      "subject",
-      "createdAt",
-    ).create({
-      id: crypto.randomUUID(),
-      userId: userId,
-      provider,
-      subject,
-    });
+    this.isValidUuid(userId);
+
+    try {
+      await this.prismaService.db.orm.public.UserIdentity.select(
+        "id",
+        "userId",
+        "provider",
+        "subject",
+        "createdAt",
+      ).create({
+        id: crypto.randomUUID(),
+        userId,
+        provider,
+        subject,
+      });
+    } catch (error) {
+      if (SqlQueryError.is(error)) {
+        switch (error.sqlState) {
+          case "23503":
+            throw new NotFoundException("User with id not found");
+          case "23505":
+            throw new ConflictException("Identity already linked");
+        }
+      }
+    }
+
     return this.findById(userId);
   }
 
