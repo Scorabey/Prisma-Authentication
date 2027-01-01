@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.ts";
 import type { IAccount } from "./interfaces/accounts.interface.ts";
 import { customAlphabet } from "nanoid";
@@ -25,9 +25,11 @@ export class AccountsRepository {
 
   async create(
     email: string,
-    passwordHash: string | null,
+    passwordHash: string,
     { emailVerified = false }: { emailVerified?: boolean } = {},
   ): Promise<IAccount> {
+    this.isScryptHash(passwordHash);
+    this.isValidEmail(email);
     const account = await this.prismaService.db.transaction(async (tx) => {
       const account = await tx.orm.public.Accounts.select(
         ...USER_FIELDS,
@@ -49,6 +51,7 @@ export class AccountsRepository {
   }
 
   async findById(id: string): Promise<IAccount | null> {
+    this.isValidUuid(id);
     return await this.prismaService.db.orm.public.Accounts.select(
       ...USER_FIELDS,
     )
@@ -57,16 +60,18 @@ export class AccountsRepository {
   }
 
   async findByEmail(email: string): Promise<IAccount | null> {
+    this.isValidEmail(email);
     return await this.prismaService.db.orm.public.Accounts.select(
       ...USER_FIELDS,
     )
-      .where({ email })
+      .where({ email: normalize(email) })
       .first();
   }
 
   async findCredentials(
     email: string,
   ): Promise<{ user: IAccount; passwordHash: string | null } | null> {
+    this.isValidEmail(email);
     const result = await this.prismaService.db.orm.public.Accounts.select(
       ...USER_FIELDS,
       "passwordHash",
@@ -83,13 +88,20 @@ export class AccountsRepository {
     return { user, passwordHash };
   }
 
-  async updatePasswordHash(id: string, passwordHash: string): Promise<void> {
-    await this.prismaService.db.orm.public.Accounts.where({ id }).update({
+  async updatePasswordHash(id: string, passwordHash: string): Promise<boolean> {
+    this.isScryptHash(passwordHash);
+    this.isValidUuid(id);
+    const result = await this.prismaService.db.orm.public.Accounts.where({
+      id,
+    }).update({
       passwordHash,
     });
+    return result !== null;
   }
 
   async updateEmail(email: string, id: string): Promise<IAccount | null> {
+    this.isValidUuid(id);
+    this.isValidEmail(email);
     return await this.prismaService.db.orm.public.Accounts.select(
       ...USER_FIELDS,
     )
@@ -98,6 +110,8 @@ export class AccountsRepository {
   }
 
   async markEmailVerified(id: string, email: string): Promise<boolean> {
+    this.isValidUuid(id);
+    this.isValidEmail(email);
     const updated = await this.prismaService.db.orm.public.Accounts.where({
       id,
       email: normalize(email),
@@ -139,12 +153,25 @@ export class AccountsRepository {
     return this.findById(userId);
   }
 
+  private isScryptHash(hash: string) {
+    if (!isScryptHash(hash)) throw new BadRequestException("Not valid hash");
+  }
+
+  private isValidUuid(uuid: string) {
+    if (!isValidUuid(uuid)) throw new BadRequestException("Not valid id");
+  }
+
+  private isValidEmail(email: string) {
+    if (!isValidEmail(normalize(email)))
+      throw new BadRequestException("Not valid email");
+  }
+
   private generateNickname() {
     return `${PREFIX}${nano()}`.toLowerCase();
   }
 }
 
-const USER_FIELDS = [
+export const USER_FIELDS = [
   "id",
   "email",
   "emailVerified",
@@ -152,6 +179,18 @@ const USER_FIELDS = [
   "createdAt",
   "updatedAt",
 ] as const;
-const normalize = (email: string) =>
-  email.trim().normalize("NFC").toLowerCase();
 
+export function isValidEmail(email: string): boolean {
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+export function isValidUuid(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    id,
+  );
+}
+
+export const isScryptHash = (value: string): boolean =>
+  /^\$scrypt\$ln=\d+,r=\d+,p=\d+\$[^$]+\$[^$]+$/.test(value);
+
+export const normalize = (email: string) =>
+  email.trim().normalize("NFC").toLowerCase();
