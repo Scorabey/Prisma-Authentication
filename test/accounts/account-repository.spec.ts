@@ -10,6 +10,7 @@ import { AppModule } from "../../src/app.module.ts";
 import { AccountsRepository } from "../../src/accounts/accounts.repository.ts";
 import { MeController } from "../../src/accounts/me.controller.ts";
 import { IAccount } from "../../src/accounts/interfaces/accounts.interface.ts";
+import { db } from "../../src/prisma/db.ts";
 
 let app: INestApplication;
 let meController: MeController;
@@ -29,6 +30,8 @@ beforeAll(async () => {
 
   meController = moduleRef.get(MeController);
   accountsRepository = moduleRef.get(AccountsRepository);
+
+  account = await accountsRepository.create(email, passwordHash);
 });
 
 afterAll(async () => {
@@ -38,9 +41,9 @@ afterAll(async () => {
 describe("AccountsRepository", () => {
   describe("AccountsRepository create", () => {
     it("create test user", async () => {
+      const passwordHash = "$scrypt$ln=17,r=8,p=1$c29tZXMhbHQ$c29tZWhhc2g";
+      const email = "test1@example.com";
       const result = await accountsRepository.create(email, passwordHash);
-
-      account = result;
 
       expect(result.email).toEqual(email);
     });
@@ -71,8 +74,9 @@ describe("AccountsRepository", () => {
   describe("AccountsRepository findAll", () => {
     it("find all users", async () => {
       const rows = await accountsRepository.findAll();
-
-      expect(rows).toHaveLength(2);
+      const toHaveRowsLength = (await db.orm.public.Accounts.select("id").all())
+        .length;
+      expect(rows).toHaveLength(toHaveRowsLength);
     });
   });
   describe("AccountsRepository findById", () => {

@@ -33,7 +33,17 @@ WORKDIR /opt/app
 COPY package*.json ./
 RUN npm ci --omit=dev --omit=peer && npm cache clean --force
 
-# Stage running: 04
+# Stage test: 04
+FROM node:22-alpine AS test
+WORKDIR /opt/app
+RUN chown 1000:1000 /opt/app
+USER 1000:1000
+COPY --chown=1000:1000 package*.json ./
+RUN npm ci
+COPY --chown=1000:1000 . .
+RUN DATABASE_URL="postgresql://build:build@localhost:5432/db" npx prisma contract emit
+
+# Stage running: 05
 FROM node:22-alpine AS prod
 WORKDIR /opt/app
 
