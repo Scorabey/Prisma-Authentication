@@ -37,24 +37,33 @@ export class AccountsRepository {
   ): Promise<IAccount> {
     if (passwordHash) this.isScryptHash(passwordHash);
     this.isValidEmail(email);
-    const account = await this.prismaService.db.transaction(async (tx) => {
-      const account = await tx.orm.public.Accounts.select(
-        ...USER_FIELDS,
-      ).create({
-        email: normalize(email),
-        emailVerified,
-        passwordHash,
-      });
+    try {
+      const account = await this.prismaService.db.transaction(async (tx) => {
+        const account = await tx.orm.public.Accounts.select(
+          ...USER_FIELDS,
+        ).create({
+          email: normalize(email),
+          emailVerified,
+          passwordHash,
+        });
 
-      await tx.orm.public.Profiles.create({
-        username: this.generateNickname(),
-        accountId: account.id,
-      });
+        await tx.orm.public.Profiles.create({
+          username: this.generateNickname(),
+          accountId: account.id,
+        });
 
+        return account;
+      });
       return account;
-    });
-
-    return account;
+    } catch (error) {
+      if (SqlQueryError.is(error)) {
+        switch (error.sqlState) {
+          case "23505":
+            throw new ConflictException("Email already linked");
+        }
+      }
+      throw error;
+    }
   }
 
   async findById(id: string): Promise<IAccount | null> {

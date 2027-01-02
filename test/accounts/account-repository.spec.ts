@@ -4,13 +4,22 @@ import {
   INestApplication,
   NotFoundException,
 } from "@nestjs/common";
-import { describe, afterAll, beforeAll, expect, it } from "vitest";
+import {
+  describe,
+  afterAll,
+  beforeAll,
+  expect,
+  it,
+  vi,
+  beforeEach,
+} from "vitest";
 import { Test } from "@nestjs/testing";
 import { AppModule } from "../../src/app.module.ts";
 import { AccountsRepository } from "../../src/accounts/accounts.repository.ts";
 import { MeController } from "../../src/accounts/me.controller.ts";
 import { IAccount } from "../../src/accounts/interfaces/accounts.interface.ts";
 import { db } from "../../src/prisma/db.ts";
+import { SqlQueryError } from "@prisma/orm-family-sql/errors";
 
 let app: INestApplication;
 let meController: MeController;
@@ -20,6 +29,8 @@ const email: string = "test@example.com";
 const passwordHash: string = "$scrypt$ln=17,r=8,p=1$c29tZXNhbHQ$c29tZWhhc2g";
 const updatedPasswordHash: string =
   "$scrypt$ln=17,r=8,p=1$c29pZXOh2aJ$c29tZWhhc2g";
+const repo = { link: vi.fn() };
+let service: AccountsRepository;
 
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({
@@ -31,7 +42,9 @@ beforeAll(async () => {
   meController = moduleRef.get(MeController);
   accountsRepository = moduleRef.get(AccountsRepository);
 
-  account = await accountsRepository.create(email, passwordHash);
+  const acc = await accountsRepository.create(email, passwordHash);
+  if (!acc) return null;
+  account = acc;
 });
 
 afterAll(async () => {
@@ -45,15 +58,12 @@ describe("AccountsRepository", () => {
       const email = "test1@example.com";
       const result = await accountsRepository.create(email, passwordHash);
 
-      expect(result.email).toEqual(email);
+      expect(result?.email).toEqual(email);
     });
     it("create user with duplicat email", async () => {
       await expect(
         accountsRepository.create(email, passwordHash),
-      ).rejects.toMatchObject({
-        sqlState: "23505",
-        constraint: "accounts_email_key",
-      });
+      ).rejects.toThrow(ConflictException);
     });
     it("create user with not valid email", async () => {
       await expect(
@@ -68,7 +78,7 @@ describe("AccountsRepository", () => {
     it("create user without hash", async () => {
       const result = await accountsRepository.create("test2@example.com", null);
 
-      expect(result.email).toEqual("test2@example.com");
+      expect(result?.email).toEqual("test2@example.com");
     });
   });
   describe("AccountsRepository findAll", () => {
@@ -255,9 +265,13 @@ describe("AccountsRepository", () => {
         ),
       ).rejects.toThrow(NotFoundException);
     });
-    it("Link already linked account", async () => {
+    it("Link already linked account ( provider & subject )", async () => {
+      const identityAccount = await accountsRepository.create(
+        "identity@example.com",
+        passwordHash,
+      );
       await expect(
-        accountsRepository.linkIdentity(account.id, "google", "test"),
+        accountsRepository.linkIdentity(identityAccount.id, "google", "test"),
       ).rejects.toThrow(ConflictException);
     });
   });
